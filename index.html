@@ -2109,7 +2109,7 @@ SCREENS.product = () => {
     <div class="evgap"></div><button class="evbn" data-a="toast" data-m="배너는 테스트 범위 밖이에요"><img decoding="async" src="${R53.banner}" alt=""></button>
 
     <div class="sec">
-      <div class="mk-top"><span class="cnt">거래 ${S.prodOpt !== "all" && (P.tradeBySize || {})[+S.prodOpt] || P.tradeCount}</span><button class="mkopt" data-a="openOpt" data-t="product">${S.prodOpt === "all" ? "옵션 선택" : `<span class="nw" data-req="19 · F-12">${SZL(S.prodOpt)}</span> 선택됨`}${UPDN}</button></div>
+      <div class="mk-top"><span class="cnt">거래 ${S.prodOpt !== "all" && (P.tradeBySize || {})[+S.prodOpt] || P.tradeCount}</span><button class="mkopt" data-a="openOpt" data-t="product">${S.prodOpt === "all" ? "옵션 선택" : `<span class="nw" data-req="19 · F-12">${SZL(S.prodOpt)}</span>`}${UPDN}</button></div>
       <div class="seg">${[["sales","체결 거래"],["asks","판매 입찰"],["bids","구매 입찰"]].map(([k,l])=>`<button class="${S.prodTab===k?"on":""}" data-a="prodTab" data-k="${k}">${l}</button>`).join("")}</div>
       ${S.prodTab === "sales" ? lowerMarket(S.prodOpt) + tAvgRow(S.prodOpt, "product") : ""}
       <div class="tb">${thead(S.prodTab, null, false)}${tableRows(rows, S.prodTab, 5)}</div>
@@ -2416,7 +2416,7 @@ SHEETS.buySheet = () => {
   if (z){
     const r = b.route, sub = r === "fast" && !z.fast ? "95" : (b.sub || "new"), groups = [];
     // 19차 (사용자 12/1): 사이즈 줄 = 거래 영역 '사이즈 선택됨 ⇅'(누르면 사이즈 바텀시트). 가격 변동 · 30건|30일은 그 아래 새 줄(배송 옵션 위)
-    const head = `<div class="pszs psz1 nw" data-req="19 · F-12"><button class="mkopt" data-a="openOpt" data-t="buy"><span>${SZL(z.s)}</span> 선택됨${UPDN}</button></div><div class="pszs psz2 nw" data-req="22 · F-03"><span class="achg nw" data-req="22 · F-03"><!--ACHG--></span><!--AVD--><span class="bsP nw" data-req="22 · F-03"><button class="${S.basis === "n30" ? "on" : ""}" data-a="basis" data-k="n30">30건</button><button class="${S.basis === "m1" ? "on" : ""}" data-a="basis" data-k="m1">30일</button></span></div>`;
+    const head = `<div class="pszs psz1 nw" data-req="19 · F-12"><button class="mkopt" data-a="openOpt" data-t="buy"><span>${SZL(z.s)}</span>${UPDN}</button></div><div class="pszs psz2 nw" data-req="22 · F-03"><span class="achg nw" data-req="22 · F-03"><!--ACHG--></span><!--AVD--><span class="bsP nw" data-req="22 · F-03"><button class="${S.basis === "n30" ? "on" : ""}" data-a="basis" data-k="n30">30건</button><button class="${S.basis === "m1" ? "on" : ""}" data-a="basis" data-k="m1">30일</button></span></div>`;
     const dTag = () => "";  // 12차 (사용자 12/1): 배송 줄마다 붙던 ▲/▼ 차액 없앰 → 고른 배송의 차액 하나만 패널 머리에
     const selChg = p => sheetChg(p, z.s);  // 20차: 판매 시트와 같은 함수
     const tax = z.overseas ? dutyEst(z.overseas).tax : 0, lo = minNN(z.fast, z.p95);
@@ -2467,7 +2467,7 @@ SHEETS.sellSheet = () => {
   const s = S.sell, z = s.size ? sizeOf(s.size) : null;
   // 17차 (사용자 12/1): 시트 한 장. 사이즈 격자 자리에 앞 패널 내용(즉시 판매가 − 수수료), 버튼은 시트 아래. 앞 패널은 없앰
   const panel = z ? `<div class="sh-body" data-sc="sh-sellSheet" style="padding:0;border-top:1px solid var(--line)"><div class="panel inl">
-      <div class="pszs psz1 nw" data-req="19 · F-12"><button class="mkopt" data-a="openOpt" data-t="sell"><span>${SZL(z.s)}</span> 선택됨${UPDN}</button></div>
+      <div class="pszs psz1 nw" data-req="19 · F-12"><button class="mkopt" data-a="openOpt" data-t="sell"><span>${SZL(z.s)}</span>${UPDN}</button></div>
       ${z.bid?`<div class="pszs psz2 nw" data-req="22 · F-03"><span class="achg nw" data-req="22 · F-03">${sheetChg(z.bid, z.s)}</span>${basisSeg()}</div>`:""}
       ${z.bid?`<div class="slr nw" data-req="16 · F-10"><div class="ln"><span class="k">즉시 판매가</span><span class="v">${won(z.bid)}원</span></div><div class="ln"><span class="k">수수료</span><span class="v">−${won(sellFee(z.bid))}원</span></div></div>
       <div class="sumr sls nw" data-req="16 · F-10"><span class="k">정산예정금액</span><span class="v">${won(z.bid-sellFee(z.bid))}원</span></div>`:""}</div></div>
