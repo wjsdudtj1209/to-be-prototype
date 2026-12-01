@@ -892,8 +892,16 @@ html.tbshot #toast{display:none!important}
 .tavg.nr .vv{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .tavg.nr .nowc{font-size:12.5px;color:var(--sub)}
 .tavg.nr .nowc .chg{font-size:13px;font-weight:600;margin-left:3px}
-.tavg.nr+.seg{margin-top:10px}
-.co .card .dmr2+.dmc.dmcin{margin-bottom:12px}  /* 배송방법 바로 아래로 옮긴 취소·반품 조건 줄과 할인쿠폰 사이 간격 */
+
+/* 23차 (사용자 12/1) */
+.sec>.seg+.ex95{padding-top:2px}
+.dr-ft{padding-left:8px;padding-right:8px}  /* 거래 및 입찰 내역 아래 버튼 = 앱 캡처 실측(189×46 · 좌우 8 · 가격 13 : 문구 11) */
+.dr-ft .btn{height:46px;gap:4px;border-radius:10px;line-height:1.1;font-size:13px}
+.dr-ft .btn small{font-size:11px;font-weight:500;opacity:.95}
+.dmr2 .dmo .cxr{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 6px;align-self:flex-start;margin-top:2px;padding:2px 0;font-size:13px;color:var(--sub2)}
+.dmr2 .dmo .cxr .u{text-decoration:underline}
+.dmr2 .dmo .cxr .sig{margin:0}
+.dmr2 .dmo .cxr svg{width:14px;height:14px;margin-left:-3px}
 .sheet.full{top:calc(var(--sat, 0px) + 10px)}
 
 
@@ -2176,9 +2184,8 @@ SCREENS.product = () => {
 
     <div class="sec">
       <div class="mk-top"><span class="cnt">거래 ${S.prodOpt !== "all" && (P.tradeBySize || {})[+S.prodOpt] || P.tradeCount}</span><button class="mkopt" data-a="openOpt" data-t="product">${S.prodOpt === "all" ? "옵션 선택" : `<span class="nw" data-req="19 · F-12">${SZL(S.prodOpt)}</span> 선택됨`}${UPDN}</button></div>
-      ${lowerMarket(S.prodOpt)}
-      ${tAvgRow(S.prodOpt, "product")}
       <div class="seg">${[["sales","체결 거래"],["asks","판매 입찰"],["bids","구매 입찰"]].map(([k,l])=>`<button class="${S.prodTab===k?"on":""}" data-a="prodTab" data-k="${k}">${l}</button>`).join("")}</div>
+      ${S.prodTab === "sales" ? lowerMarket(S.prodOpt) + tAvgRow(S.prodOpt, "product") : ""}
       <div class="tb">${thead(S.prodTab, null, false)}${tableRows(rows, S.prodTab, 5)}</div>
       <button class="more" data-a="openHistory">거래 내역 더보기</button>
     </div>
@@ -2311,8 +2318,7 @@ SCREENS.checkout = () => {
         <div class="nm">${c.item95?'<span class="badge95" style="margin-right:4px">95점</span>':""}${esc(DATA.product.ko)}</div><div class="en">${esc(DATA.product.en)}</div><div class="md2">${DATA.product.model}</div>
         <div class="op"><span>${SZL(c.size)} / ${dmName}</span><span>${won(c.price)}원</span></div></div></div>
         <div class="dmh">배송방법</div>
-        <div class="dmr dmr2">${dms.map(([k,n,p,d])=>`<button class="dmo ${c.dm===k?"on":""}" data-a="coDm" data-k="${k}"><span class="radio ${c.dm===k?"on":""}"></span><span class="tx"><span class="n">${n}<span class="d">${k==="storage" ? `창고에 보관 후 판매하는 옵션${qShip("storage")}` : `${d}${k==="fast" ? qShip("fast") : ""}`}</span></span>${k==="storage" ? `<span class="pill-w nw" data-req="12 · F-08">집으로 배송되지 않아요</span>` : `<span class="g nw" data-req="12 · F-08">받는 곳: 등록한 배송지</span>`}</span></button>`).join("")}</div>
-        <button class="dmc dmcin nw" data-req="12 · F-09" data-a="info" data-k="cancel_${c.dm==="storage" ? "st_" : ""}${c.route}"><span>취소·반품 조건 확인</span>${cancelTag(c)}${I.chev}</button>
+        <div class="dmr dmr2">${dms.map(([k,n,p,d])=>`<button class="dmo ${c.dm===k?"on":""}" data-a="coDm" data-k="${k}"><span class="radio ${c.dm===k?"on":""}"></span><span class="tx"><span class="n">${n}<span class="d">${k==="storage" ? `창고에 보관 후 판매하는 옵션${qShip("storage")}` : `${d}${k==="fast" ? qShip("fast") : ""}`}</span></span>${k==="storage" ? `<span class="pill-w nw" data-req="12 · F-08">집으로 배송되지 않아요</span>` : `<span class="g nw" data-req="12 · F-08">받는 곳: 등록한 배송지</span>`}${c.dm===k ? `<span class="cxr nw" role="button" data-req="12 · F-09" data-a="info" data-k="cancel_${k==="storage" ? "st_" : ""}${c.route}"><span class="u">취소·반품 조건 확인</span>${cancelTag(c)}${I.chev}</span>` : ""}</span></button>`).join("")}</div>
         <div class="cpn"><div class="cph">할인쿠폰</div><div class="cpr"><span class="cpi">사용 가능한 쿠폰이 없습니다.${I.chev}</span><button class="cpb" data-a="toast" data-m="사용 가능한 쿠폰이 없어요">쿠폰 선택</button></div></div>
         <div class="payr"><span>결제금액</span><b>${won(total)}원<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="#222" stroke-width="1.5"/></svg></b></div></div></div>
     <div class="blk"><div class="bh"><h3>포인트</h3></div>
@@ -2593,8 +2599,8 @@ SHEETS.history = () => {
       ${list.length>h.limit?`<button class="more" data-a="hMore">더보기</button>`:""}
     </div>
     <div class="dr-ft">
-      <button class="btn green nw" data-req="22 · F-01" data-a="histSell">${hb?won(hb)+"원":"-"}</button>
-      <button class="btn red nw" data-req="22 · F-01" data-a="histBuy">${lb?won(lb)+"원":"-"}</button>
+      <button class="btn green nw" data-req="22 · F-01" data-a="histSell">${hb?won(hb)+"원":"-"}<small>즉시 판매가</small></button>
+      <button class="btn red nw" data-req="22 · F-01" data-a="histBuy">${lb?won(lb)+"원":"-"}<small>즉시 구매가</small></button>
     </div></div>`;
 };
 
