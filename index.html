@@ -910,6 +910,17 @@ html.tbshot #toast{display:none!important}
 .co .card .cxr1 .u{text-decoration:underline}
 .co .card .cxr1 .sig{margin:0}
 .co .card .cxr1 svg{width:14px;height:14px;margin-left:-3px}
+
+/* 26차 (사용자 12/1): 평균 거래가 줄 = 표와 같은 칸 */
+.tavg.al{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.75fr);align-items:center;padding-top:8px;padding-bottom:8px}
+.tavg.al .k{white-space:nowrap}
+.tavg.al .v{text-align:right;padding-right:17px;font-size:15px;font-weight:600;letter-spacing:-.3px}  /* 거래가 숫자(15px)와 시작 · 끝이 같게 */
+.tavg.al .cg{display:flex;justify-content:flex-end}
+.tavg.al .chg{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
+.tavg.al .chg b{font-size:11.5px;font-weight:600}  /* 거래일(26/11/29)과 폭이 거의 같게 */
+.tavg.al .chg i{font-style:normal;font-size:11px;font-weight:500}
+.dr-ft .btn .hsz{display:inline-block;margin-right:5px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.24);font-weight:700;opacity:1}
+.tb .tr.srr{padding-left:8px;padding-right:8px}
 .sheet.full{top:calc(var(--sat, 0px) + 10px)}
 
 
@@ -2597,7 +2608,7 @@ SHEETS.history = () => {
     </div>
     <div class="dr-body" data-sc="sh-history" id="histBody">
       ${marketBlock(h.opt, "history")}
-      <div class="rs"><b>최근 시세</b>${h.opt === "all" ? "" : `<span class="nw" data-req="22 · F-03">${avgChg(h.opt)}</span>`}<button class="al" data-a="toast" data-m="가격 알림은 앱에서 받을 수 있어요">+ 가격 알림 받기</button></div>
+      <div class="rs"><b>최근 시세</b><button class="al" data-a="toast" data-m="가격 알림은 앱에서 받을 수 있어요">+ 가격 알림 받기</button></div>
       <div class="bmode nw" data-req="22 · F-02·03"><span class="cap" style="margin:0">시세 기준</span><div class="seg sm">${[["d","기간"],["n","건수"]].map(([k,l])=>`<button class="${(S.basis[0]==="n")===(k==="n")?"on":""}" data-a="bMode" data-k="${k}">${l}</button>`).join("")}</div></div>
       <div class="seg">${(S.basis[0]==="n" ? [["n10","10건"],["n30","30건"],["n50","50건"],["n100","100건"],["nall","전체"]] : [["m1","1개월"],["m3","3개월"],["m6","6개월"],["y1","1년"],["all","전체"]]).map(([k,l])=>`<button class="${S.basis===k?"on":""}" data-a="basis" data-k="${k}">${l}</button>`).join("")}</div>
       ${ex95Html()}
@@ -2608,8 +2619,8 @@ SHEETS.history = () => {
       ${list.length>h.limit?`<button class="more" data-a="hMore">더보기</button>`:""}
     </div>
     <div class="dr-ft">
-      <button class="btn green nw" data-req="22 · F-01" data-a="histSell">${hb?won(hb)+"원":"-"}<small>즉시 판매가</small></button>
-      <button class="btn red nw" data-req="22 · F-01" data-a="histBuy">${lb?won(lb)+"원":"-"}<small>즉시 구매가</small></button>
+      <button class="btn green nw" data-req="22 · F-01" data-a="histSell">${hb?won(hb)+"원":"-"}<small>${(z => z ? `<b class="hsz">${SZL(z)}</b>` : "")(h.opt === "all" ? sizeAt("bid", hb) : h.opt)}즉시 판매가</small></button>
+      <button class="btn red nw" data-req="22 · F-01" data-a="histBuy">${lb?won(lb)+"원":"-"}<small>${(z => z ? `<b class="hsz">${SZL(z)}</b>` : "")(h.opt === "all" ? sizeAt("buy", lb) : h.opt)}즉시 구매가</small></button>
     </div></div>`;
 };
 
@@ -2710,8 +2721,16 @@ function tAvgRow(opt, where){
   if (opt === "all") return `<div class="tavg all nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="g">사이즈를 고르면 보여요</span></div>`;
   const st = stats(opt, S.basis);
   // 19차 (사용자 12/1): 상세 거래 영역 줄은 오른쪽 '가격 설명'을 없애고 그 자리에 금액 (카테고리 줄 가격 설명은 그대로)
-  if (where === "product") return `<div class="tavg nr nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="vv"><span class="v">${st ? won(st.avg) + "원" : "-"}</span>${st ? `<span class="nowc">${avgChg(opt)}</span>` : ""}</span></div>`;
-  return `<div class="tavg nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="v">${st ? won(st.avg) + "원" : "-"}</span><span class="g">${S.basis === "m1" ? "최근 30일" : basisLabel(S.basis, st)}</span></div>`;
+  const lab = where === "product" ? "평균 거래가" : `${S.basis === "m1" ? "최근 30일" : basisLabel(S.basis, st)} 평균 거래가`;  // 26차: 내역 시트는 기준을 앞에
+  return `<div class="tavg al nw" data-req="22 · F-03"><span class="k">${lab}</span><span class="v">${st ? won(st.avg) + "원" : "-"}</span><span class="cg">${st ? chg2(opt) : ""}</span></div>`;
+}
+/* 26차: 변동 두 줄(금액 / %) — 거래일 칸 폭에 맞춤. 계산은 avgChg와 같음 */
+function chg2(opt){
+  const now = lowestBuy(opt), st = stats(String(opt), S.basis);
+  if (now == null || !st) return `<span class="chg sub"><b>-</b></span>`;
+  const d = Math.round((now - st.avg) / 100) * 100, pct = d / st.avg * 100;
+  if (d === 0) return `<span class="chg sub"><b>- 0원</b><i>0%</i></span>`;
+  return d > 0 ? `<span class="chg red"><b>▲${won(d)}원</b><i>+${pct.toFixed(1)}%</i></span>` : `<span class="chg green"><b>▼${won(-d)}원</b><i>${pct.toFixed(1)}%</i></span>`;
 }
 /* ===== v4 (11/17): 구매 패널 ===== */
 function d95Diff(z){
