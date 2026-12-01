@@ -887,6 +887,13 @@ button.fitg{width:100%;text-align:left}
 /* 12/1 ?cap=1 사진 찍기용: 폰 테두리 둥근 모서리 · 그림자 · 축소와 아래 알림을 끔 */
 html.tbshot #phone{border-radius:0!important;box-shadow:none!important;transform:none!important;margin:0!important}
 html.tbshot #toast{display:none!important}
+
+/* 22차 (사용자 12/1): 평균 거래가 줄 = 평균 + 지금 즉시 구매가와의 차이(위 거래 줄에서 옮김), 기준 토글 바로 아래 · 탭 위 */
+.tavg.nr .vv{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.tavg.nr .nowc{font-size:12.5px;color:var(--sub)}
+.tavg.nr .nowc .chg{font-size:13px;font-weight:600;margin-left:3px}
+.tavg.nr+.seg{margin-top:10px}
+.co .card .dmr2+.dmc.dmcin{margin-bottom:12px}  /* 배송방법 바로 아래로 옮긴 취소·반품 조건 줄과 할인쿠폰 사이 간격 */
 .sheet.full{top:calc(var(--sat, 0px) + 10px)}
 
 
@@ -2168,10 +2175,10 @@ SCREENS.product = () => {
     <div class="evgap"></div><button class="evbn" data-a="toast" data-m="배너는 테스트 범위 밖이에요"><img decoding="async" src="${R53.banner}" alt=""></button>
 
     <div class="sec">
-      <div class="mk-top"><span class="cnt">거래 ${S.prodOpt !== "all" && (P.tradeBySize || {})[+S.prodOpt] || P.tradeCount}</span>${changeText(S.prodOpt)}<button class="mkopt" data-a="openOpt" data-t="product">${S.prodOpt === "all" ? "옵션 선택" : `<span class="nw" data-req="19 · F-12">${SZL(S.prodOpt)}</span> 선택됨`}${UPDN}</button></div>
+      <div class="mk-top"><span class="cnt">거래 ${S.prodOpt !== "all" && (P.tradeBySize || {})[+S.prodOpt] || P.tradeCount}</span><button class="mkopt" data-a="openOpt" data-t="product">${S.prodOpt === "all" ? "옵션 선택" : `<span class="nw" data-req="19 · F-12">${SZL(S.prodOpt)}</span> 선택됨`}${UPDN}</button></div>
       ${lowerMarket(S.prodOpt)}
+      ${tAvgRow(S.prodOpt, "product")}
       <div class="seg">${[["sales","체결 거래"],["asks","판매 입찰"],["bids","구매 입찰"]].map(([k,l])=>`<button class="${S.prodTab===k?"on":""}" data-a="prodTab" data-k="${k}">${l}</button>`).join("")}</div>
-      ${S.prodTab === "sales" ? tAvgRow(S.prodOpt, "product") : ""}
       <div class="tb">${thead(S.prodTab, null, false)}${tableRows(rows, S.prodTab, 5)}</div>
       <button class="more" data-a="openHistory">거래 내역 더보기</button>
     </div>
@@ -2305,9 +2312,9 @@ SCREENS.checkout = () => {
         <div class="op"><span>${SZL(c.size)} / ${dmName}</span><span>${won(c.price)}원</span></div></div></div>
         <div class="dmh">배송방법</div>
         <div class="dmr dmr2">${dms.map(([k,n,p,d])=>`<button class="dmo ${c.dm===k?"on":""}" data-a="coDm" data-k="${k}"><span class="radio ${c.dm===k?"on":""}"></span><span class="tx"><span class="n">${n}<span class="d">${k==="storage" ? `창고에 보관 후 판매하는 옵션${qShip("storage")}` : `${d}${k==="fast" ? qShip("fast") : ""}`}</span></span>${k==="storage" ? `<span class="pill-w nw" data-req="12 · F-08">집으로 배송되지 않아요</span>` : `<span class="g nw" data-req="12 · F-08">받는 곳: 등록한 배송지</span>`}</span></button>`).join("")}</div>
+        <button class="dmc dmcin nw" data-req="12 · F-09" data-a="info" data-k="cancel_${c.dm==="storage" ? "st_" : ""}${c.route}"><span>취소·반품 조건 확인</span>${cancelTag(c)}${I.chev}</button>
         <div class="cpn"><div class="cph">할인쿠폰</div><div class="cpr"><span class="cpi">사용 가능한 쿠폰이 없습니다.${I.chev}</span><button class="cpb" data-a="toast" data-m="사용 가능한 쿠폰이 없어요">쿠폰 선택</button></div></div>
-        <div class="payr"><span>결제금액</span><b>${won(total)}원<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="#222" stroke-width="1.5"/></svg></b></div>
-      <button class="dmc dmcin nw" data-req="12 · F-09" data-a="info" data-k="cancel_${c.dm==="storage" ? "st_" : ""}${c.route}"><span>취소·반품 조건 확인</span>${cancelTag(c)}${I.chev}</button></div></div>
+        <div class="payr"><span>결제금액</span><b>${won(total)}원<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="#222" stroke-width="1.5"/></svg></b></div></div></div>
     <div class="blk"><div class="bh"><h3>포인트</h3></div>
       <div class="card"><div class="pt-in"><span class="ip">0</span><button class="mx" data-a="toast" data-m="보유 포인트가 없어요">최대 사용</button></div><div class="pt-own">보유 포인트 ${I.q}<b>0P</b></div></div></div>
     <div class="blk"><div class="bh"><h3>결제 방법</h3></div>
@@ -2586,8 +2593,8 @@ SHEETS.history = () => {
       ${list.length>h.limit?`<button class="more" data-a="hMore">더보기</button>`:""}
     </div>
     <div class="dr-ft">
-      <button class="btn green nw" data-req="22 · F-01" data-a="histSell">${hb?won(hb)+"원":"-"}<small>${(z => z ? SZL(z) + " · " : "")(h.opt === "all" ? sizeAt("bid", hb) : h.opt)}즉시 판매가</small></button>
-      <button class="btn red nw" data-req="22 · F-01" data-a="histBuy">${lb?won(lb)+"원":"-"}<small>${(z => z ? SZL(z) + " · " : "")(h.opt === "all" ? sizeAt("buy", lb) : h.opt)}즉시 구매가</small></button>
+      <button class="btn green nw" data-req="22 · F-01" data-a="histSell">${hb?won(hb)+"원":"-"}</button>
+      <button class="btn red nw" data-req="22 · F-01" data-a="histBuy">${lb?won(lb)+"원":"-"}</button>
     </div></div>`;
 };
 
@@ -2688,7 +2695,7 @@ function tAvgRow(opt, where){
   if (opt === "all") return `<div class="tavg all nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="g">사이즈를 고르면 보여요</span></div>`;
   const st = stats(opt, S.basis);
   // 19차 (사용자 12/1): 상세 거래 영역 줄은 오른쪽 '가격 설명'을 없애고 그 자리에 금액 (카테고리 줄 가격 설명은 그대로)
-  if (where === "product") return `<div class="tavg nr nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="v">${st ? won(st.avg) + "원" : "-"}</span></div>`;
+  if (where === "product") return `<div class="tavg nr nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="vv"><span class="v">${st ? won(st.avg) + "원" : "-"}</span>${st ? `<span class="nowc">지금${avgChg(opt)}</span>` : ""}</span></div>`;
   return `<div class="tavg nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="v">${st ? won(st.avg) + "원" : "-"}</span><span class="g">${S.basis === "m1" ? "최근 30일" : basisLabel(S.basis, st)}</span></div>`;
 }
 /* ===== v4 (11/17): 구매 패널 ===== */
