@@ -908,7 +908,7 @@ html.tbshot #toast{display:none!important}
 .cnote .u[data-k="penalty"]{color:#3d7be0}  /* 앱처럼 파란 링크 */
 .co .card .cxr1{display:flex;align-items:center;gap:6px;width:100%;margin:2px 0 14px;padding:2px 0;font-size:13px;color:var(--sub2);text-align:left}
 .co .card .cxr1 .u{text-decoration:underline}
-.co .card .cxr1 .sig{margin:0}
+.co .card .cxr1 .sig{margin:0 0 0 6px}  /* 32차: 글자와 태그 사이 6 → 12px */
 .co .card .cxr1 svg{width:14px;height:14px;margin-left:-3px}
 
 /* 26차 (사용자 12/1): 평균 거래가 줄 = 표와 같은 칸 */
@@ -949,10 +949,10 @@ html.tbshot #toast{display:none!important}
 .panel .oc.on{border-color:#222}
 .panel .oc .l{min-width:0}
 .panel .oc b{display:block;font-size:15px;line-height:20px;font-weight:400;color:#333}
-.panel .oc.on b{font-weight:600;color:var(--text)}
+.panel .oc.on b{color:var(--text)}  /* 33차: 고른 카드는 테두리만 (굵게 뺌) */
 .panel .oc .r{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .panel .oc em{font-style:normal;font-size:15px;color:var(--text)}
-.panel .oc.on em{font-weight:700;color:var(--red)}
+.panel .oc.on em{color:var(--text)}  /* 33차: 금액 빨강 · 굵게 뺌 → 강조 색은 배송비 포함 총액만 */
 .panel .oc .badge95{position:static;font-style:normal}
 .panel .tx{color:var(--red)}
 .panel .d95l{margin:8px 0 0 32px}
