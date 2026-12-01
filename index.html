@@ -902,6 +902,14 @@ html.tbshot #toast{display:none!important}
 .dmr2 .dmo .cxr .u{text-decoration:underline}
 .dmr2 .dmo .cxr .sig{margin:0}
 .dmr2 .dmo .cxr svg{width:14px;height:14px;margin-left:-3px}
+
+/* 24차 (사용자 12/1) */
+.tavg.nr .nowc .chg{margin-left:0}
+.cnote .u[data-k="penalty"]{color:#3d7be0}  /* 앱처럼 파란 링크 */
+.co .card .cxr1{display:flex;align-items:center;gap:6px;width:100%;margin:2px 0 14px;padding:2px 0;font-size:13px;color:var(--sub2);text-align:left}
+.co .card .cxr1 .u{text-decoration:underline}
+.co .card .cxr1 .sig{margin:0}
+.co .card .cxr1 svg{width:14px;height:14px;margin-left:-3px}
 .sheet.full{top:calc(var(--sat, 0px) + 10px)}
 
 
@@ -1835,7 +1843,7 @@ function avgBlock(opt, where){
 }
 /* 22 · F-03 「95점 상품 제외」 — 시세 · 차트 · 평균 · 체결 목록에서 95점 체결을 뺀다(기본 켬) */
 function ex95Html(where){
-  return `<div class="ex95 nw" data-req="22 · F-03"><button class="cb ${S.ex95 ? "on" : ""}" data-a="ex95" role="checkbox" aria-checked="${S.ex95}" aria-label="95점 상품 제외">${I.check}</button><span>95점 상품 제외</span>${where === "product" ? `<span class="bsl">평균 기준</span><span class="bs bs9 nw" data-req="22 · F-03"><button class="${S.basis === "n30" ? "on" : ""}" data-a="basis" data-k="n30">30건</button><button class="${S.basis === "m1" ? "on" : ""}" data-a="basis" data-k="m1">30일</button></span>` : ""}</div>`;
+  return `<div class="ex95 nw" data-req="22 · F-03"><button class="cb ${S.ex95 ? "on" : ""}" data-a="ex95" role="checkbox" aria-checked="${S.ex95}" aria-label="95점 상품 제외">${I.check}</button><span>95점 상품 제외</span>${where === "product" ? `<span class="bsl">최근</span><span class="bs bs9 nw" data-req="22 · F-03"><button class="${S.basis === "n30" ? "on" : ""}" data-a="basis" data-k="n30">30건</button><button class="${S.basis === "m1" ? "on" : ""}" data-a="basis" data-k="m1">30일</button></span>` : ""}</div>`;
 }
 /* 22 · F-01 사이즈 기준 */
 function marketBlock(opt, where){
@@ -2318,7 +2326,8 @@ SCREENS.checkout = () => {
         <div class="nm">${c.item95?'<span class="badge95" style="margin-right:4px">95점</span>':""}${esc(DATA.product.ko)}</div><div class="en">${esc(DATA.product.en)}</div><div class="md2">${DATA.product.model}</div>
         <div class="op"><span>${SZL(c.size)} / ${dmName}</span><span>${won(c.price)}원</span></div></div></div>
         <div class="dmh">배송방법</div>
-        <div class="dmr dmr2">${dms.map(([k,n,p,d])=>`<button class="dmo ${c.dm===k?"on":""}" data-a="coDm" data-k="${k}"><span class="radio ${c.dm===k?"on":""}"></span><span class="tx"><span class="n">${n}<span class="d">${k==="storage" ? `창고에 보관 후 판매하는 옵션${qShip("storage")}` : `${d}${k==="fast" ? qShip("fast") : ""}`}</span></span>${k==="storage" ? `<span class="pill-w nw" data-req="12 · F-08">집으로 배송되지 않아요</span>` : `<span class="g nw" data-req="12 · F-08">받는 곳: 등록한 배송지</span>`}${c.dm===k ? `<span class="cxr nw" role="button" data-req="12 · F-09" data-a="info" data-k="cancel_${k==="storage" ? "st_" : ""}${c.route}"><span class="u">취소·반품 조건 확인</span>${cancelTag(c)}${I.chev}</span>` : ""}</span></button>`).join("")}</div>
+        <div class="dmr dmr2">${dms.map(([k,n,p,d])=>`<button class="dmo ${c.dm===k?"on":""}" data-a="coDm" data-k="${k}"><span class="radio ${c.dm===k?"on":""}"></span><span class="tx"><span class="n">${n}<span class="d">${k==="storage" ? `창고에 보관 후 판매하는 옵션${qShip("storage")}` : `${d}${k==="fast" ? qShip("fast") : ""}`}</span></span>${k==="storage" ? `<span class="pill-w nw" data-req="12 · F-08">집으로 배송되지 않아요</span>` : `<span class="g nw" data-req="12 · F-08">받는 곳: 등록한 배송지</span>`}</span></button>`).join("")}</div>
+        <button class="cxr1 nw" data-req="12 · F-09" data-a="info" data-k="cancel_${c.dm==="storage" ? "st_" : ""}${c.route}"><span class="u">취소·반품 조건 확인</span>${cancelTag(c)}${I.chev}</button>
         <div class="cpn"><div class="cph">할인쿠폰</div><div class="cpr"><span class="cpi">사용 가능한 쿠폰이 없습니다.${I.chev}</span><button class="cpb" data-a="toast" data-m="사용 가능한 쿠폰이 없어요">쿠폰 선택</button></div></div>
         <div class="payr"><span>결제금액</span><b>${won(total)}원<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="#222" stroke-width="1.5"/></svg></b></div></div></div>
     <div class="blk"><div class="bh"><h3>포인트</h3></div>
@@ -2701,7 +2710,7 @@ function tAvgRow(opt, where){
   if (opt === "all") return `<div class="tavg all nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="g">사이즈를 고르면 보여요</span></div>`;
   const st = stats(opt, S.basis);
   // 19차 (사용자 12/1): 상세 거래 영역 줄은 오른쪽 '가격 설명'을 없애고 그 자리에 금액 (카테고리 줄 가격 설명은 그대로)
-  if (where === "product") return `<div class="tavg nr nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="vv"><span class="v">${st ? won(st.avg) + "원" : "-"}</span>${st ? `<span class="nowc">지금${avgChg(opt)}</span>` : ""}</span></div>`;
+  if (where === "product") return `<div class="tavg nr nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="vv"><span class="v">${st ? won(st.avg) + "원" : "-"}</span>${st ? `<span class="nowc">${avgChg(opt)}</span>` : ""}</span></div>`;
   return `<div class="tavg nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="v">${st ? won(st.avg) + "원" : "-"}</span><span class="g">${S.basis === "m1" ? "최근 30일" : basisLabel(S.basis, st)}</span></div>`;
 }
 /* ===== v4 (11/17): 구매 패널 ===== */
