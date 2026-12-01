@@ -2721,7 +2721,7 @@ function tAvgRow(opt, where){
   if (opt === "all") return `<div class="tavg all nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="g">사이즈를 고르면 보여요</span></div>`;
   const st = stats(opt, S.basis);
   // 19차 (사용자 12/1): 상세 거래 영역 줄은 오른쪽 '가격 설명'을 없애고 그 자리에 금액 (카테고리 줄 가격 설명은 그대로)
-  const lab = where === "product" ? "평균 거래가" : `${S.basis === "m1" ? "최근 30일" : basisLabel(S.basis, st)} 평균 거래가`;  // 26차: 내역 시트는 기준을 앞에
+  const lab = `${S.basis === "m1" ? "최근 30일" : basisLabel(S.basis, st)} 평균 거래가`;  // 26차 내역 시트 · 28차 상세도 기준을 앞에
   return `<div class="tavg al nw" data-req="22 · F-03"><span class="k">${lab}</span><span class="v">${st ? won(st.avg) + "원" : "-"}</span><span class="cg">${st ? chg2(opt) : ""}</span></div>`;
 }
 /* 26차: 변동 두 줄(금액 / %) — 거래일 칸 폭에 맞춤. 계산은 avgChg와 같음 */
