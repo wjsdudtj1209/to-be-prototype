@@ -2597,7 +2597,7 @@ SHEETS.history = () => {
     </div>
     <div class="dr-body" data-sc="sh-history" id="histBody">
       ${marketBlock(h.opt, "history")}
-      <div class="rs"><b>최근 시세</b>${h.opt === "all" ? "" : periodChange(h.opt, S.basis)}<button class="al" data-a="toast" data-m="가격 알림은 앱에서 받을 수 있어요">+ 가격 알림 받기</button></div>
+      <div class="rs"><b>최근 시세</b>${h.opt === "all" ? "" : `<span class="nw" data-req="22 · F-03">${avgChg(h.opt)}</span>`}<button class="al" data-a="toast" data-m="가격 알림은 앱에서 받을 수 있어요">+ 가격 알림 받기</button></div>
       <div class="bmode nw" data-req="22 · F-02·03"><span class="cap" style="margin:0">시세 기준</span><div class="seg sm">${[["d","기간"],["n","건수"]].map(([k,l])=>`<button class="${(S.basis[0]==="n")===(k==="n")?"on":""}" data-a="bMode" data-k="${k}">${l}</button>`).join("")}</div></div>
       <div class="seg">${(S.basis[0]==="n" ? [["n10","10건"],["n30","30건"],["n50","50건"],["n100","100건"],["nall","전체"]] : [["m1","1개월"],["m3","3개월"],["m6","6개월"],["y1","1년"],["all","전체"]]).map(([k,l])=>`<button class="${S.basis===k?"on":""}" data-a="basis" data-k="${k}">${l}</button>`).join("")}</div>
       ${ex95Html()}
