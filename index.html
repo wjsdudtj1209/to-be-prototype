@@ -1058,9 +1058,26 @@ html.tbshot #toast{display:none!important}
 .sr-more{padding-top:0!important}
 /* 시트 사이즈 칸: AS-IS 높이 · 간격 · 회색 바탕 */
 .sheet .grid{gap:10px}
+/* 46차: 구매하기 시트 사이즈 · 가격 격자 (앱 캡처: 옅은 회색 바탕 · 흰 칸 · 3열) */
+.bsg{padding:18px 16px 28px;background:#fafafa;border-top:1px solid var(--line)}
+.bsg-g{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.bsg-g button{height:52px;border:1px solid #e8e8e8;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.bsg-g b{font-size:14.5px;font-weight:400;color:var(--text);letter-spacing:-.3px;white-space:nowrap;display:inline-flex;align-items:center}
+.bsg-g b .bolt{width:10px;height:13px;margin-right:2px}
+.bsg-g .p{font-size:13px;color:var(--red);letter-spacing:-.1px}
+.bsg-g .p.g{color:var(--green)}
+.bsg-g .n{font-size:13px;color:var(--sub)}
 .sheet .grid .sz{height:50px;background:#fff}
 
 .sheet [data-sc="sh-optPicker"] .grid .sz{height:46px}
+/* 47차: 구매 · 판매 시트의 옵션 선택 칸 = 사이즈 + 가격 두 줄(시트 격자와 같은 글자) */
+.sheet [data-sc="sh-optPicker"] .grid .sz:has(.p,.n){height:52px;gap:2px}
+.sheet [data-sc="sh-optPicker"] .sz:has(.p,.n) b{font-weight:400}
+.sheet [data-sc="sh-optPicker"] .sz.on:has(.p,.n) b{font-weight:800}
+.sheet [data-sc="sh-optPicker"] .sz .p{font-size:13px;color:var(--red);letter-spacing:-.1px}
+.sheet [data-sc="sh-optPicker"] .sz .p.g{color:var(--green)}
+.sheet [data-sc="sh-optPicker"] .sz .n{font-size:13px;color:var(--sub)}
+.sheet [data-sc="sh-optPicker"] .sz b .bolt{width:10px;height:13px;margin-right:2px}
 /* 주문 화면 상단 바: 동그란 버튼 + 검수 기준 알약 (판매 화면과 같은 AS-IS 틀) */
 .hdc{height:44px;padding:0 16px}
 .hdc .t{font-size:17px}
@@ -2050,8 +2067,8 @@ SCREENS.list = () => {
 </div>`;
 };
 /* 15차 (사용자 12/1, 시안 B): 고른 사이즈의 즉시 구매가 | 즉시 판매가 나란히. 즉시 구매가 = 구매 시트 칸 가격(판매 입찰 최저가), 즉시 판매가 = 구매 입찰 최고가. 없으면 '-'(AS-IS 즉시 구매하기 화면과 같음) */
-const headPair = s => { const z = sizeOf(s), buy = z ? minNN(z.fast, z.normal) ?? minNN(z.overseas, z.p95) : null, sell = z ? z.bid : null, v = n => n != null ? won(n) + "원" : "-";
-  return `<div class="hpair nw" data-req="22 · F-01"><div><span class="t">즉시 구매가</span><b>${v(buy)}</b></div><i></i><div><span class="t">즉시 판매가</span><b>${v(sell)}</b></div></div>`; };
+const headPair = s => { const z = sizeOf(s), buy = z ? minNN(z.fast, z.normal) ?? minNN(z.overseas, z.p95) : null, sell = z ? z.bid : null, v = (n, e) => n != null ? won(n) + "원" : e;  // 47차: 매물 없으면 '-' 대신 입찰
+  return `<div class="hpair nw" data-req="22 · F-01"><div><span class="t">즉시 구매가</span><b>${v(buy, "구매 입찰")}</b></div><i></i><div><span class="t">즉시 판매가</span><b>${v(sell, "판매 입찰")}</b></div></div>`; };
 /* 맨 위 대표가: 사이즈를 고르면 그 사이즈 즉시 구매가, 안 고르면 모든 사이즈 중 최저가 */
 const headPrice = () => { const z = S.prodOpt !== "all" ? sizeOf(+S.prodOpt) : null;
   return z ? {p: minNN(z.fast, z.normal), s: z.s, sel: true} : {p: repPrice, s: sizeAt("buy", repPrice), sel: false}; };
@@ -2440,6 +2457,14 @@ const basisSeg = () => `<span class="bsP nw" data-req="22 · F-03"><button class
 
 /* 29차: 구매 · 판매 시트에 사이즈가 없을 때(옵션 시트를 그냥 닫은 경우) 보이는 줄 */
 const OPT0 = t => `<div class="sh-body" style="padding:0;border-top:1px solid var(--line)"><div class="panel inl"><div class="pszs psz1"><button class="mkopt" data-a="openOpt" data-t="${t}"><span>옵션 선택</span>${UPDN}</button></div></div></div>`;
+/* 46차: 사이즈 없이 연 구매하기 시트 = 앱처럼 사이즈 · 가격 격자 */
+/* 47차: 칸 아래 가격 — 구매 = 즉시 구매가(빨강) / 구매입찰, 판매 = 즉시 판매가(초록) / 판매입찰 */
+const szPrice = (t, z) => { const p = t === "sell" ? z.bid : lowestBuy(String(z.s)) ?? minNN(z.overseas, z.p95);
+  return p != null ? `<span class="p${t === "sell" ? " g" : ""}">${won(p)}</span>` : `<span class="n">${t === "sell" ? "판매입찰" : "구매입찰"}</span>`; };
+const BUYG = () => `<div class="sh-body bsg nw" data-req="19 · F-12" data-sc="sh-buyGrid"><div class="bsg-g">${DATA.sizes.map(z =>
+  `<button data-a="buySize" data-s="${z.s}"><b>${z.fast ? bolt : ""}${SZL(z.s)}</b>${szPrice("buy", z)}</button>`).join("")}</div></div>`;
+const SELLG = () => `<div class="sh-body bsg nw" data-req="19 · F-12" data-sc="sh-sellGrid"><div class="bsg-g">${DATA.sizes.map(z =>
+  `<button data-a="sellSize" data-s="${z.s}"><b>${SZL(z.s)}</b>${szPrice("sell", z)}</button>`).join("")}</div></div>`;
 SHEETS.buySheet = () => {
   const b = S.buy, z = b.size ? sizeOf(b.size) : null, t1 = tomorrow();
   let panel = "";  // 17차: 사이즈 격자 없음(사이즈는 상품 상세 격자에서 고르고 들어옴)
@@ -2489,7 +2514,7 @@ SHEETS.buySheet = () => {
     <div class="handle"></div>
     <div class="sh-t">구매하기<small>(가격 단위: 원)<button class="iib" data-a="info" data-k="gridPrice" aria-label="설명 보기">${I.info}</button></small><button class="ic sh-x" data-a="closeSheet">${I.x}</button></div>
     ${prow()}
-    ${panel || OPT0("buy")}
+    ${panel || BUYG()}
   </div>`;
 };
 
@@ -2506,7 +2531,7 @@ SHEETS.sellSheet = () => {
     <div class="handle"></div>
     <div class="sh-t">판매하기<small>(가격 단위: 원)</small><button class="ic sh-x" data-a="closeSheet">${I.x}</button></div>
     ${prow()}
-    ${panel || OPT0("sell")}
+    ${panel || SELLG()}
   </div>`;
 };
 
@@ -2514,7 +2539,7 @@ SHEETS.optPicker = (sh) => {
   const cur = sh.t==="product" ? S.prodOpt : sh.t==="buy" ? String(S.buy.size) : sh.t==="sell" ? String(S.sell.size) : S.hist.opt, one = sh.t==="buy" || sh.t==="sell";  // 19차: 구매 · 판매 시트 사이즈 변경
   return `<div class="sheet"><div class="handle"></div><div class="sh-t">옵션 선택</div>
     <div class="sh-body" data-sc="sh-optPicker"><div class="grid" style="padding:12px 0">
-      ${DATA.sizes.map(x=>`<button class="sz ${cur===String(x.s)?"on":""}" data-a="pickOpt" data-t="${sh.t}" data-s="${x.s}">${x.s===DATA.mySize?'<span class="mysz nw" data-req="19 · 제안">MY</span>':""}<b>${KRcell(x.s)}</b></button>`).join("")}
+      ${DATA.sizes.map(x=>`<button class="sz ${cur===String(x.s)?"on":""}" data-a="pickOpt" data-t="${sh.t}" data-s="${x.s}">${x.s===DATA.mySize?'<span class="mysz nw" data-req="19 · 제안">MY</span>':""}<b>${sh.t === "buy" && x.fast ? bolt : ""}${KRcell(x.s)}</b>${one ? szPrice(sh.t, x) : ""}</button>`).join("")}
     </div></div></div>`;
 };
 
@@ -2755,7 +2780,7 @@ A.quickOpt = d => { if (d.t==="product") S.prodOpt = d.s; else { S.hist.opt = d.
 A.histBuy = () => { S.sheets = []; A.openBuy({s: S.hist.opt==="all"?"":S.hist.opt}); };
 A.histSell = () => { S.sheets = []; A.openSell({s: S.hist.opt==="all"?"":S.hist.opt}); };
 
-A.openBuy = (d={}) => { S.buy = {size:null, route:null}; const s = +(d.s || DATA.mySize); if (sizeOf(s)) setBuySize(s); openSheet("buySheet"); if (!S.buy.size) A.openOpt({t:"buy"}); };  // 29차: 사이즈가 없으면 옵션 시트부터(이전엔 멈춤)  // 17차: 사이즈 없이 열리면 내 사이즈
+A.openBuy = (d={}) => { S.buy = {size:null, route:null}; const s = +(d.s || DATA.mySize); if (sizeOf(s)) setBuySize(s); openSheet("buySheet"); };  // 46차: 사이즈 없으면 시트 안 격자(옵션 시트 겹쳐 띄우지 않음)  // 29차: 사이즈가 없으면 옵션 시트부터(이전엔 멈춤)  // 17차: 사이즈 없이 열리면 내 사이즈
 function setBuySize(s){ const z = sizeOf(s); S.buy.size = s; S.buy.route = (z.normal != null && (z.fast == null || z.normal <= z.fast)) ? "normal" : z.fast ? "fast" : z.overseas ? "overseas" : "normal"; S.prodOpt = String(s); S.hist.opt = String(s); }  // 22 · F-01 고른 사이즈를 시세가 이어받음
 A.panelDown = () => { const top = S.sheets[S.sheets.length - 1]; if (top && top.name === "sellSheet") S.sell.pc = true; else S.buy.pc = true; log("배송 패널을 내려 사이즈 선택으로"); render(); };
 A.buySize = d => { S.buy.pc = false; S.buy.sub = null; S.buy.brk = false; setBuySize(+d.s); log(`구매 사이즈 선택: ${d.s}`); render(); };
@@ -2798,7 +2823,7 @@ A.pick95 = d => { S.p95.sel = d.id; log(`95점 상품 선택: ${d.id}`); render(
 A.buy95 = () => { const x = ITEMS95.find(i=>i.id===S.p95.sel); if (!x) return;
   S.co = {size:x.s, route:"fast", mode:"instant", price:x.price, dm:"fast", pay:"kpay", customs:false, memo:null, item95:x}; log(`95점 즉시 구매: ${x.s} ${won(x.price)}원`); push("checkout"); };
 
-A.openSell = (d={}) => { const s = +(d.s || DATA.mySize); S.sell = {size: sizeOf(s) ? s : null}; openSheet("sellSheet"); if (!S.sell.size) A.openOpt({t:"sell"}); };  // 29차: 사이즈가 없으면 옵션 시트부터(이전엔 빈 시트)  // 17차: 사이즈 없이 열리면 내 사이즈
+A.openSell = (d={}) => { const s = +(d.s || DATA.mySize); S.sell = {size: sizeOf(s) ? s : null}; openSheet("sellSheet"); };  // 47차: 사이즈 없으면 시트 안 격자  // 29차: 사이즈가 없으면 옵션 시트부터(이전엔 빈 시트)  // 17차: 사이즈 없이 열리면 내 사이즈
 A.sellSize = d => { S.sell.pc = false; S.sell.size = +d.s; S.prodOpt = String(+d.s); S.hist.opt = String(+d.s); log(`판매 사이즈 선택: ${d.s}`); render(); };
 A.sellGo = () => { S.sck = {size:S.sell.size, c:SELL_CHECKS.map(()=>true)}; A.sckGo(); };  // TO-BE(10/17): '판매 전 확인' 단계 없이 바로 판매 방식으로
 A.sckToggle = (d, el, e) => { if (e.target.closest(".lk")) return; S.sck.c[+d.i] = !S.sck.c[+d.i]; log(`판매 전 확인 ${+d.i+1}: ${S.sck.c[+d.i]?"체크":"해제"}`); render(); };
