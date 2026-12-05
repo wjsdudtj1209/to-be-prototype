@@ -1147,6 +1147,37 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .tavg .v{text-align:right;font-size:15px;font-weight:700;white-space:nowrap}
 .tavg .g{text-align:right;color:var(--sub);font-size:12px;white-space:nowrap}
 .tavg.all{display:flex;justify-content:space-between}
+/* 38차: 옵션 전 오른쪽 위 버튼(검정 테두리 알약) + 흐린 미리보기 */
+.mkopt.ask{color:#222;font-weight:600}  /* 39차: 고른 뒤 버튼과 같은 모양, 색만 진하게 */
+.mkopt.ask .ud{stroke:#222}
+.oblur{position:relative;margin-top:2px}
+.oblur-c{filter:blur(4px);opacity:.45;pointer-events:none;user-select:none}
+.oblur-m{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-align:center;white-space:nowrap;padding:12px 20px;border-radius:12px;background:rgba(255,255,255,.92);box-shadow:0 0 24px 12px rgba(255,255,255,.92)}
+.oblur.hp .oblur-m{top:110px;transform:translateX(-50%)}
+.oblur-m b{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.oblur-m span{margin-top:5px;font-size:13px;color:#666}
+/* 39차: 값만 흐림 */
+.obl{padding-bottom:14px}
+.obv .v{filter:blur(5px);user-select:none}
+.obr{position:relative}
+.obr-c{filter:blur(5px);opacity:.6;pointer-events:none;user-select:none}
+.obm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,.6) 70%,rgba(255,255,255,0))}
+.obm b{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.obm span{margin-top:5px;font-size:13px;color:#666}
+/* 41~42차: 옵션 전 = 전부 흐림 + 가운데 안내(a) */
+.seg.off{opacity:.4}.seg.off button{cursor:default}  /* 43차: 옵션 전 탭 안 눌림 */
+.obz{position:relative;margin-top:2px;padding-bottom:12px}
+.obz-c{filter:blur(5px);opacity:.5;pointer-events:none;user-select:none}
+.obz-m{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-align:center;white-space:nowrap;cursor:pointer}
+.obz-m b{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.obz-m span{margin-top:5px;font-size:13px;color:#666}
+.obz-m{padding:12px 20px;border-radius:12px;background:rgba(255,255,255,.92);box-shadow:0 0 24px 12px rgba(255,255,255,.92)}
+/* 시안 C(12/3): 옵션 선택 안내 */
+.oask{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 0 26px}
+.oask b{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.oask span{margin-top:5px;font-size:13px;color:var(--sub)}
+.oask-b{margin-top:16px;display:inline-flex;align-items:center;gap:6px;padding:10px 16px 10px 18px;border:1px solid #d3d3d3;border-radius:10px;background:#fff;font-size:14px;font-weight:700;color:#222;line-height:20px}
+.oask-b .ud{stroke:#222;width:16px;height:16px}
 
 /* ===== v4 (11/17): 구매 패널 색 — 빨강은 최종 금액 하나 · 고른 줄은 옅은 면 + 검정 굵은 글씨, 안 고른 줄은 회색 ===== */
 .rg+.rg{border-top:0}
@@ -2096,7 +2127,7 @@ SCREENS.product = () => {
       <div class="rate">★ <b>${P.rating}</b> <span class="u sub">리뷰 ${P.reviews}</span></div>
       <div class="ranks">${(P.ranks || [P.rank, "지금 인기", "스니커즈"]).map(t => `<span class="u">${t}</span>`).join(" · ")}</div>
     </div>
-    ${szInfoHtml().replace('class="fitg ', 'class="fitg pfit ')}${(h => `<div class="szgrid szrow nw" data-req="19 · F-12·13">${DATA.sizes.map(x => `<button class="${x.s === h.s ? "on" : ""}${minNN(x.fast, x.normal, x.overseas, x.p95) == null ? " ns" : ""}" data-a="pickSz" data-s="${x.s}">${x.fast ? bolt : ""}${SZL(x.s)}</button>`).join("")}</div>`)(headPrice())}
+    ${szInfoHtml().replace('class="fitg ', 'class="fitg pfit ')}${(h => `<div class="szgrid szrow nw" data-req="19 · F-12·13">${DATA.sizes.map(x => `<button class="${h.sel && x.s === h.s ? "on" : ""}${minNN(x.fast, x.normal, x.overseas, x.p95) == null ? " ns" : ""}" data-a="pickSz" data-s="${x.s}">${x.fast ? bolt : ""}${SZL(x.s)}</button>`).join("")}</div>`)(headPrice())}
     <button class="trust1" data-a="info" data-k="auth">${SHIELD}<b>정품 검수</b><i>·</i><b>검수센터 확인 후 배송</b><span class="cv">${I.chev}</span></button>
     <button class="dlv1" data-a="info" data-k="delivery"><span class="sc">
       <span class="it">${bolt}<b>빠른배송 5,000원</b><span class="g">내일 ${md(t1)} 도착 예정</span></span><i></i>
@@ -2109,11 +2140,11 @@ SCREENS.product = () => {
     <div class="evgap"></div><button class="evbn" data-a="toast" data-m="배너는 테스트 범위 밖이에요"><img decoding="async" src="${R53.banner}" alt=""></button>
 
     <div class="sec">
-      <div class="mk-top"><span class="cnt">거래 ${S.prodOpt !== "all" && (P.tradeBySize || {})[+S.prodOpt] || P.tradeCount}</span><button class="mkopt" data-a="openOpt" data-t="product">${S.prodOpt === "all" ? "옵션 선택" : `<span class="nw" data-req="19 · F-12">${SZL(S.prodOpt)}</span>`}${UPDN}</button></div>
-      <div class="seg">${[["sales","체결 거래"],["asks","판매 입찰"],["bids","구매 입찰"]].map(([k,l])=>`<button class="${S.prodTab===k?"on":""}" data-a="prodTab" data-k="${k}">${l}</button>`).join("")}</div>
-      ${S.prodTab === "sales" ? lowerMarket(S.prodOpt) + tAvgRow(S.prodOpt, "product") : ""}
-      <div class="tb">${thead(S.prodTab, null, false)}${tableRows(rows, S.prodTab, 5)}</div>
-      <button class="more" data-a="openHistory">거래 내역 더보기</button>
+      <div class="mk-top"><span class="cnt">거래 ${S.prodOpt !== "all" && (P.tradeBySize || {})[+S.prodOpt] || P.tradeCount}</span>${S.prodOpt === "all" ? `<button class="mkopt ask nw" data-req="19 · 22" data-a="openOptH">옵션 선택${UPDN}</button>` : `<button class="mkopt" data-a="openOptH"><span class="nw" data-req="19 · F-12">${SZL(S.prodOpt)}</span>${UPDN}</button>`}</div>
+      <div class="seg${S.prodOpt === "all" ? " off" : ""}">${[["sales","체결 거래"],["asks","판매 입찰"],["bids","구매 입찰"]].map(([k,l])=>`<button class="${S.prodTab===k?"on":""}" data-a="prodTab" data-k="${k}"${S.prodOpt === "all" ? " disabled" : ""}>${l}</button>`).join("")}</div>
+      ${S.prodOpt === "all" ? optPrev() : `${S.prodTab === "sales" ? lowerMarket(S.prodOpt) + tAvgRow(S.prodOpt, "product") : ""}
+      <div class="tb">${thead(S.prodTab, null, false)}${tableRows(rows, S.prodTab, 5)}</div>`}
+      ${S.prodOpt === "all" ? "" : `<button class="more" data-a="openHistory">거래 내역 더보기</button>`}
     </div>
 
     <div class="psec" data-sec="review"></div>
@@ -2262,9 +2293,9 @@ SCREENS.checkout = () => {
     <div class="blk"><div class="bh"><h3>최종 주문정보</h3></div><div class="card fin">
       <div class="line"><span class="k">${isBid?"구매 희망가":c.item95?"95점 구매가":c.route==="normal"?"즉시 구매가":"구매가"}</span><span class="v">${won(c.price)}원</span></div>
       <div class="line"><span class="k">검수비</span><span class="v">무료</span></div>
-      <div class="line"><span class="k">수수료</span><span class="v">${fee ? won(fee)+"원" : "-"}</span></div>
+      <div class="line"><span class="k">수수료 (3%, VAT 포함)</span><span class="v">${fee ? won(fee)+"원" : "-"}</span></div>
       <div class="line"><span class="k">배송비</span><span class="v">${ship===0?"무료":won(ship)+"원"}</span></div>
-      <div class="line"><span class="k">쿠폰 사용</span><span class="v">-</span></div>${c.route==="overseas"?`<div class="line nw" data-req="08 · F-07"><span class="k">관부가세</span><span class="v">${won(tax)}원</span></div>`:""}
+      <div class="line"><span class="k">쿠폰 사용</span><span class="v">-</span></div>${c.route==="overseas"?`<div class="line nw" data-req="08 · F-07"><span class="k">예상 관부가세</span><span class="v">${won(tax)}원</span></div>`:""}
       <div class="line"><span class="k">포인트 사용</span><span class="v">-</span></div>
       <div class="sum"><span class="t">결제예정금액</span><span class="v red">${won(total)}원</span></div>${sumNote(c)}</div></div>
     <div class="blk" style="padding-bottom:24px"><div class="bh"><h3>포인트 혜택</h3></div><div class="card fin ptb">
@@ -2484,7 +2515,6 @@ SHEETS.optPicker = (sh) => {
   const cur = sh.t==="product" ? S.prodOpt : sh.t==="buy" ? String(S.buy.size) : sh.t==="sell" ? String(S.sell.size) : S.hist.opt, one = sh.t==="buy" || sh.t==="sell";  // 19차: 구매 · 판매 시트 사이즈 변경
   return `<div class="sheet"><div class="handle"></div><div class="sh-t">옵션 선택</div>
     <div class="sh-body" data-sc="sh-optPicker"><div class="grid" style="padding:12px 0">
-      ${one ? "" : `<button class="sz ${cur==="all"?"on":""}" data-a="pickOpt" data-t="${sh.t}" data-s="all"><b>모든 옵션</b></button>`}
       ${DATA.sizes.map(x=>`<button class="sz ${cur===String(x.s)?"on":""}" data-a="pickOpt" data-t="${sh.t}" data-s="${x.s}">${x.s===DATA.mySize?'<span class="mysz nw" data-req="19 · 제안">MY</span>':""}<b>${KRcell(x.s)}</b></button>`).join("")}
     </div></div></div>`;
 };
@@ -2496,10 +2526,10 @@ SHEETS.history = () => {
     <div class="dr-hd">거래 및 입찰 내역<button class="ic" data-a="closeSheet">${I.x}</button></div>
     <div class="hist-top">
       ${prow().replace('class="prow"','class="prow" style="padding:4px 0 12px"')}
-      <button class="optsel" data-a="openOpt" data-t="history"><span>${h.opt==="all"?"모든 옵션":SZL(h.opt)}</span><span class="dn">${I.down}</span></button>
+      <button class="optsel" data-a="openOpt" data-t="history"><span>${h.opt==="all"?"옵션 선택":SZL(h.opt)}</span><span class="dn">${I.down}</span></button>
     </div>
     <div class="dr-body" data-sc="sh-history" id="histBody">
-      ${marketBlock(h.opt, "history")}
+      ${h.opt === "all" ? histPrev() : `${marketBlock(h.opt, "history")}
       <div class="rs"><b>최근 시세</b><button class="al" data-a="toast" data-m="가격 알림은 앱에서 받을 수 있어요">+ 가격 알림 받기</button></div>
       <div class="bmode nw" data-req="22 · F-02·03"><span class="cap" style="margin:0">시세 기준</span><div class="seg sm">${[["d","기간"],["n","건수"]].map(([k,l])=>`<button class="${(S.basis[0]==="n")===(k==="n")?"on":""}" data-a="bMode" data-k="${k}">${l}</button>`).join("")}</div></div>
       <div class="seg">${(S.basis[0]==="n" ? [["n10","10건"],["n30","30건"],["n50","50건"],["n100","100건"],["nall","전체"]] : [["m1","1개월"],["m3","3개월"],["m6","6개월"],["y1","1년"],["all","전체"]]).map(([k,l])=>`<button class="${S.basis===k?"on":""}" data-a="basis" data-k="${k}">${l}</button>`).join("")}</div>
@@ -2508,7 +2538,7 @@ SHEETS.history = () => {
       <div class="seg">${[["sales","체결 거래"],["asks","판매 입찰"],["bids","구매 입찰"]].map(([k,l])=>`<button class="${h.tab===k?"on":""}" data-a="hTab" data-k="${k}">${l}</button>`).join("")}</div>
       ${h.tab === "sales" ? tAvgRow(h.opt) : ""}
       <div class="tb">${thead(h.tab, so, true)}${tableRows(list, h.tab, h.limit)}</div>
-      ${list.length>h.limit?`<button class="more" data-a="hMore">더보기</button>`:""}
+      ${list.length>h.limit?`<button class="more" data-a="hMore">더보기</button>`:""}`}
     </div>
     <div class="dr-ft">
       <button class="btn green nw" data-req="22 · F-01" data-a="histSell">${hb?won(hb)+"원":"-"}<small>${(z => z ? `<b class="hsz">${SZL(z)}</b>` : "")(h.opt === "all" ? sizeAt("bid", hb) : h.opt)}즉시 판매가</small></button>
@@ -2608,6 +2638,17 @@ function cxlHtml(k, st){
 }
 ["fast", "normal", "overseas"].forEach(k => [false, true].forEach(st => Object.defineProperty(INFO, `cancel_${st ? "st_" : ""}${k}`, {get: () => ["취소 및 반품 안내", cxlHtml(k, st)]})));
 A.pop = () => pop();
+/* 시안 C(12/3): 모든 옵션이면 섞인 거래 목록 대신 옵션부터 고르게 */
+/* 38차: 옵션 전에는 고르면 나올 내용을 흐리게 깔고 안내만 — 골라야 보임 */
+const PREVO = () => String(sizeAt("buy", repPrice));
+const OMSG = `<div class="oblur-m"><b>옵션을 선택해 주세요</b><span>사이즈를 고르면 그 사이즈 거래가 보여요</span></div>`;
+const optPrev = () => { const o = PREVO(), r = listFor(o, S.prodTab, null).list.slice(0, 5).map(x => ({...x, _ago:true}));
+  const body = `${S.prodTab === "sales" ? lowerMarket(o) + tAvgRow(o, "product") : ""}<div class="tb">${thead(S.prodTab, null, false)}${tableRows(r, S.prodTab, 5)}</div>`;
+  const t = `<b>옵션을 선택해 주세요</b><span>사이즈를 고르면 그 사이즈 거래가 보여요</span>`;
+  const m = `<div class="obz-m" data-a="openOptH">${t}</div>`;
+  return `<div class="obz nw" data-req="19 · 22"><div class="obz-c" aria-hidden="true" inert>${body}</div>${m}</div>`; };
+const histPrev = () => { const o = PREVO(), r = listFor(o, S.hist.tab, null).list;
+  return `<div class="oblur hp nw" data-req="19 · 22"><div class="oblur-c" aria-hidden="true" inert>${chart2(o, S.basis)}${S.hist.tab === "sales" ? tAvgRow(o) : ""}<div class="tb">${thead(S.hist.tab, null, true)}${tableRows(r, S.hist.tab, 6)}</div></div>${OMSG}</div>`; };
 /* 22: 체결 거래 탭과 표 머리 사이 평균 거래가 한 줄 — 거래가 칸과 같은 세로줄 */
 function tAvgRow(opt, where){
   if (opt === "all") return `<div class="tavg all nw" data-req="22 · F-03"><span class="k">평균 거래가</span><span class="g">사이즈를 고르면 보여요</span></div>`;
@@ -2633,7 +2674,7 @@ function d95Diff(z){
 function bkHtml(p, k){
   if (!p) return "";
   const fee = buyFee(p), ship = F.ship[k], tx = k === "overseas" ? dutyEst(p).tax : 0;
-  return `<div class="bk nw" data-req="08 · F-06·07"><div class="l"><span>상품가</span><span>${won(p)}원</span></div><div class="l"><span>수수료 (3%, VAT 포함)</span><span>${won(fee)}원</span></div><div class="l"><span>배송비</span><span>${won(ship)}원</span></div>${tx ? `<div class="l"><span>예상 관부가세</span><span>예상 ${won(tx)}원</span></div>` : ""}<div class="l t"><span>합계</span><span>${won(p + fee + ship + tx)}원</span></div></div>`;
+  return `<div class="bk nw" data-req="08 · F-06·07"><div class="l"><span>구매가</span><span>${won(p)}원</span></div><div class="l"><span>수수료 (3%, VAT 포함)</span><span>${won(fee)}원</span></div><div class="l"><span>배송비</span><span>${won(ship)}원</span></div>${tx ? `<div class="l"><span>예상 관부가세</span><span>예상 ${won(tx)}원</span></div>` : ""}<div class="l t"><span>합계</span><span>${won(p + fee + ship + tx)}원</span></div></div>`;
 }
 A.brkTog = d => { S.buy.brk = !S.buy.brk; log(`총액 내역 ${S.buy.brk ? "펼침" : "접음"}`); render(); };
 A.openProduct = () => { S.prodOpt = MYOPT(); S.hist.opt = MYOPT(); push("product"); };
@@ -2693,12 +2734,16 @@ document.addEventListener("scroll", e => { const b = e.target; if (b && b.id ===
 A.prodTab = d => { S.prodTab = d.k; log(`시세 탭: ${d.k}`); render(); };
 A.d11Brk = () => { S.d11brk = !S.d11brk; render(); };
 A.openOpt = d => openSheet("optPicker", {t:d.t});
+A.openOptH = () => openSheet("optPicker", {t:"product", then:"history"});  // 38차: 고르면 바로 거래 내역
 A.zoomImg = () => { S.zoomImg = !S.zoomImg; log(`상품 사진 ${S.zoomImg ? "크게" : "원래 크기로"}`); render(); };  // 18차
 A.pickSz = d => { S.prodOpt = String(d.s); log(`사이즈 선택: ${d.s}`); render(); };  // 12차: 상세 사이즈 칸 격자
 A.pickOpt = d => { if (d.t==="buy"){ S.buy.sub = null; S.buy.brk = false; setBuySize(+d.s); log(`구매 사이즈 변경: ${d.s}`); return closeSheet(); }
   if (d.t==="sell"){ A.sellSize({s: d.s}); return closeSheet(); }  // 19차
-  if (d.t==="product") S.prodOpt = d.s; else { S.hist.opt = d.s; S.hist.limit = 50; } log(`옵션 선택: ${d.s==="all"?"모든 옵션":d.s}`); closeSheet(); };
-A.openHistory = () => { S.hist.opt = S.prodOpt; S.hist.tab = S.prodTab; S.hist.sort = null; S.hist.limit = 50; openSheet("history"); };
+  const then = (S.sheets[S.sheets.length - 1] || {}).then;
+  if (d.t==="product") S.prodOpt = d.s; else { S.hist.opt = d.s; S.hist.limit = 50; } log(`옵션 선택: ${d.s==="all"?"모든 옵션":d.s}`);
+  if (then === "history"){ S.sheets.pop(); A.openHistory(); return; }  // 44차: 닫힘을 기다리지 않고 바로 거래 내역
+  closeSheet(); };
+A.openHistory = () => { S.hist.opt = S.prodOpt; S.hist.tab = S.prodTab; S.hist.sort = null; S.hist.limit = 50; openSheet("history"); if (S.hist.opt === "all") A.openOpt({t:"history"}); };  // 37차
 A.hPeriod = d => { S.hist.period = d.k; log(`기간: ${d.k}`); render(); };
 A.hTab = d => { S.hist.tab = d.k; S.hist.sort = null; S.hist.limit = 50; log(`내역 탭: ${d.k}`); render(); };
 A.hSort = d => { const so = listFor(S.hist.opt, S.hist.tab, S.hist.sort).so; S.hist.sort = {f:d.f, o: so.f===d.f && so.o==="desc" ? "asc" : "desc"}; log(`정렬: ${d.f} ${S.hist.sort.o}`); render(); };
