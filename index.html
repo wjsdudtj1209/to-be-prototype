@@ -897,7 +897,7 @@ html.tbshot #toast{display:none!important}
 .sec>.seg+.ex95{padding-top:2px}
 .dr-ft{padding-left:8px;padding-right:8px}  /* 거래 및 입찰 내역 아래 버튼 = 앱 캡처 실측(189×46 · 좌우 8 · 가격 13 : 문구 11) */
 .dr-ft .btn{height:46px;gap:4px;border-radius:10px;line-height:1.1;font-size:13px}
-.dr-ft .btn small{font-size:11px;font-weight:500;opacity:.95}
+.dr-ft .btn small{font-size:11px;font-weight:400;opacity:.85}  /* 45차: 앱처럼 */
 
 
 
@@ -919,7 +919,6 @@ html.tbshot #toast{display:none!important}
 .tavg.al .chg{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
 .tavg.al .chg b{font-size:11.5px;font-weight:600}  /* 거래일(26/11/29)과 폭이 거의 같게 */
 .tavg.al .chg i{font-style:normal;font-size:11px;font-weight:500}
-.dr-ft .btn .hsz{margin-right:4px;font-weight:700}  /* 27차: 칩 삭제, 굵게만 */
 .tb .tr.srr{padding-left:8px;padding-right:8px}
 .sheet.full{top:calc(var(--sat, 0px) + 10px)}
 
@@ -2541,8 +2540,8 @@ SHEETS.history = () => {
       ${list.length>h.limit?`<button class="more" data-a="hMore">더보기</button>`:""}`}
     </div>
     <div class="dr-ft">
-      <button class="btn green nw" data-req="22 · F-01" data-a="histSell">${hb?won(hb)+"원":"-"}<small>${(z => z ? `<b class="hsz">${SZL(z)}</b>` : "")(h.opt === "all" ? sizeAt("bid", hb) : h.opt)}즉시 판매가</small></button>
-      <button class="btn red nw" data-req="22 · F-01" data-a="histBuy">${lb?won(lb)+"원":"-"}<small>${(z => z ? `<b class="hsz">${SZL(z)}</b>` : "")(h.opt === "all" ? sizeAt("buy", lb) : h.opt)}즉시 구매가</small></button>
+      <button class="btn green nw" data-req="22 · F-01" data-a="histSell">${hb?won(hb)+"원":"-"}<small>즉시 판매가</small></button>
+      <button class="btn red nw" data-req="22 · F-01" data-a="histBuy">${lb?won(lb)+"원":"-"}<small>즉시 구매가</small></button>
     </div></div>`;
 };
 
