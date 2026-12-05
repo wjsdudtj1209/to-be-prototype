@@ -2067,8 +2067,9 @@ SCREENS.list = () => {
 </div>`;
 };
 /* 15차 (사용자 12/1, 시안 B): 고른 사이즈의 즉시 구매가 | 즉시 판매가 나란히. 즉시 구매가 = 구매 시트 칸 가격(판매 입찰 최저가), 즉시 판매가 = 구매 입찰 최고가. 없으면 '-'(AS-IS 즉시 구매하기 화면과 같음) */
-const headPair = s => { const z = sizeOf(s), buy = z ? minNN(z.fast, z.normal) ?? minNN(z.overseas, z.p95) : null, sell = z ? z.bid : null, v = (n, e) => n != null ? won(n) + "원" : e;  // 47차: 매물 없으면 '-' 대신 입찰
-  return `<div class="hpair nw" data-req="22 · F-01"><div><span class="t">즉시 구매가</span><b>${v(buy, "구매 입찰")}</b></div><i></i><div><span class="t">즉시 판매가</span><b>${v(sell, "판매 입찰")}</b></div></div>`; };
+const headPair = s => { const z = sizeOf(s), buy = z ? minNN(z.fast, z.normal) : null,  // 49차: 해외 · 95점만 있으면 즉시 구매가 없음(시트 일반배송 '구매입찰'과 같게)
+  sell = z ? z.bid : null, v = n => n != null ? won(n) + "원" : "-";  // 48차: 매물 없으면 이름 = 구매 입찰 · 판매 입찰, 값 = -
+  return `<div class="hpair nw" data-req="22 · F-01"><div><span class="t">${buy != null ? "즉시 구매가" : "구매 입찰"}</span><b>${v(buy)}</b></div><i></i><div><span class="t">${sell != null ? "즉시 판매가" : "판매 입찰"}</span><b>${v(sell)}</b></div></div>`; };
 /* 맨 위 대표가: 사이즈를 고르면 그 사이즈 즉시 구매가, 안 고르면 모든 사이즈 중 최저가 */
 const headPrice = () => { const z = S.prodOpt !== "all" ? sizeOf(+S.prodOpt) : null;
   return z ? {p: minNN(z.fast, z.normal), s: z.s, sel: true} : {p: repPrice, s: sizeAt("buy", repPrice), sel: false}; };
@@ -2459,7 +2460,7 @@ const basisSeg = () => `<span class="bsP nw" data-req="22 · F-03"><button class
 const OPT0 = t => `<div class="sh-body" style="padding:0;border-top:1px solid var(--line)"><div class="panel inl"><div class="pszs psz1"><button class="mkopt" data-a="openOpt" data-t="${t}"><span>옵션 선택</span>${UPDN}</button></div></div></div>`;
 /* 46차: 사이즈 없이 연 구매하기 시트 = 앱처럼 사이즈 · 가격 격자 */
 /* 47차: 칸 아래 가격 — 구매 = 즉시 구매가(빨강) / 구매입찰, 판매 = 즉시 판매가(초록) / 판매입찰 */
-const szPrice = (t, z) => { const p = t === "sell" ? z.bid : lowestBuy(String(z.s)) ?? minNN(z.overseas, z.p95);
+const szPrice = (t, z) => { const p = t === "sell" ? z.bid : lowestBuy(String(z.s));  // 49차
   return p != null ? `<span class="p${t === "sell" ? " g" : ""}">${won(p)}</span>` : `<span class="n">${t === "sell" ? "판매입찰" : "구매입찰"}</span>`; };
 const BUYG = () => `<div class="sh-body bsg nw" data-req="19 · F-12" data-sc="sh-buyGrid"><div class="bsg-g">${DATA.sizes.map(z =>
   `<button data-a="buySize" data-s="${z.s}"><b>${z.fast ? bolt : ""}${SZL(z.s)}</b>${szPrice("buy", z)}</button>`).join("")}</div></div>`;
@@ -2665,10 +2666,10 @@ A.pop = () => pop();
 /* 시안 C(12/3): 모든 옵션이면 섞인 거래 목록 대신 옵션부터 고르게 */
 /* 38차: 옵션 전에는 고르면 나올 내용을 흐리게 깔고 안내만 — 골라야 보임 */
 const PREVO = () => String(sizeAt("buy", repPrice));
-const OMSG = `<div class="oblur-m"><b>옵션을 선택해 주세요</b><span>사이즈를 고르면 그 사이즈 거래가 보여요</span></div>`;
+const OMSG = `<div class="oblur-m"><b>옵션을 선택해 주세요</b><span>사이즈를 고르면 해당 사이즈 거래가 보여요</span></div>`;
 const optPrev = () => { const o = PREVO(), r = listFor(o, S.prodTab, null).list.slice(0, 5).map(x => ({...x, _ago:true}));
   const body = `${S.prodTab === "sales" ? lowerMarket(o) + tAvgRow(o, "product") : ""}<div class="tb">${thead(S.prodTab, null, false)}${tableRows(r, S.prodTab, 5)}</div>`;
-  const t = `<b>옵션을 선택해 주세요</b><span>사이즈를 고르면 그 사이즈 거래가 보여요</span>`;
+  const t = `<b>옵션을 선택해 주세요</b><span>사이즈를 고르면 해당 사이즈 거래가 보여요</span>`;
   const m = `<div class="obz-m" data-a="openOptH">${t}</div>`;
   return `<div class="obz nw" data-req="19 · 22"><div class="obz-c" aria-hidden="true" inert>${body}</div>${m}</div>`; };
 const histPrev = () => { const o = PREVO(), r = listFor(o, S.hist.tab, null).list;
