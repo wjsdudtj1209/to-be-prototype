@@ -1399,6 +1399,18 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .pszs.psz2 .avd{order:0;flex-basis:auto;margin-left:0!important}  /* 95점 고름: '새 상품보다 N원 싸요'도 같은 줄 왼쪽 */
 .pszs.psz2 .achg:empty{display:none}
 .pszs .achg .achk{color:var(--sub);font-weight:400;margin-right:6px}  /* 31차 */
+
+/* 52차: 경고 알림 = 앱 캡처(판매 입찰하기 · 12/8)와 같은 모양 · 자리만 하단('보고 있어요'처럼 버튼 줄 바로 위)
+   앱 실측(402pt 기준): 좌우 20 · 높이 49 · 둥근 끝 · 반투명 회색 바탕 · 왼쪽 11에 빨간 ! 동그라미 24 · 글자 15 흰색 · 남은 칸 가운데 */
+#toast.warnb{left:20px;right:20px}
+#toast.warnb div{position:relative;width:100%;min-height:49px;display:flex;align-items:center;justify-content:center;padding:12px 18px 12px 46px;border-radius:25px;background:rgba(51,51,51,.92);color:#fff;font-size:15px;font-weight:400;letter-spacing:-.2px;white-space:nowrap;animation:wup .22s ease-out}
+#toast.warnb .wk{position:absolute;left:11px;top:50%;margin-top:-12px;width:24px;height:24px;border:2px solid #e0604e;border-radius:50%;color:#e0604e;font-size:14px;font-weight:700;line-height:20px;text-align:center;box-sizing:border-box}
+@keyframes wup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* 53차: 희망가 주의 문구 (앱 캡처: 글자 줄 오른쪽 · 빨강 · '주의!'만 굵게) */
+.pnow2 .t{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.pnow2 .t .pcau{font-size:13px;font-weight:400;color:var(--red);white-space:nowrap}
+.pnow2 .t .pcau b{font-weight:700}
 </style>
 <div id="stage"><div id="phone"><div id="sbar" aria-hidden="true"><span class="tm">9:41</span><span class="di"></span><span class="ic2"><svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3.2" height="4" rx="1" fill="#000"/><rect x="5" y="5.5" width="3.2" height="6.5" rx="1" fill="#000"/><rect x="10" y="3" width="3.2" height="9" rx="1" fill="#000"/><rect x="15" y="0" width="3.2" height="12" rx="1" fill="#000"/></svg><span class="net">5G</span><span class="bat"><span class="lv" style="width:67%"></span><b>67</b><svg class="bz" viewBox="0 0 6 10"><path d="M3.6 0L0 5.6h2.4L2 10l4-6H3.4z" fill="#fff"/></svg></span></span></div><div id="hbar" aria-hidden="true"></div><div id="app">
   <div id="screens"></div>
@@ -1769,7 +1781,21 @@ function closeSheet(fromY){
   sh.animate(k, {duration: center ? 160 : 240, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards"}).onfinish = done;
   if (dim) dim.animate([{opacity: getComputedStyle(dim).opacity}, {opacity: 0}], {duration: 240, fill: "forwards"});
 }
-function toast(msg, top){ $("#toast").className = top ? "top" : ""; $("#toast").innerHTML = top ? `<div><span class="tk"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg></span>${esc(msg)}</div>` : `<div>${esc(msg)}</div>`; clearTimeout(toast.t); toast.t = setTimeout(()=>$("#toast").innerHTML="", 1800); }
+function toast(msg, top){ $("#toast").style.bottom = ""; $("#toast").className = top ? "top" : ""; $("#toast").innerHTML = top ? `<div><span class="tk"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg></span>${esc(msg)}</div>` : `<div>${esc(msg)}</div>`; clearTimeout(toast.t); toast.t = setTimeout(()=>$("#toast").innerHTML="", 1800); }
+/* 52차 (12/8 사용자): 경고 알림 = 앱 모양(검은 바탕 · 빨간 ! 동그라미), 자리는 '보고 있어요'처럼 하단 버튼 줄 바로 위 */
+function warnToast(msg){
+  const t = $("#toast"), app = $("#app"), ar = app.getBoundingClientRect(), k = ar.height / app.offsetHeight || 1;
+  const f = [...document.querySelectorAll("#app .cfoot, #app .pfoot")].filter(e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top > ar.top && r.bottom <= ar.bottom + 1; }).pop();
+  t.className = "warnb"; t.style.bottom = (f ? (ar.bottom - f.getBoundingClientRect().top) / k + 10 : 96) + "px";
+  t.innerHTML = `<div><span class="wk">!</span>${esc(msg)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.innerHTML = ""; t.style.bottom = ""; }, 2200);
+}
+/* 53차 (12/8 사용자): 앱처럼 희망가를 넣으면 '주의! 최근 거래가를 확인해주세요.' */
+function cauHtml(kind){
+  const st = kind === "bc" ? S.bc : S.sc;
+  if (!st || st.mode === "instant" || !st.valid || !st.price) return "";
+  return `<b>주의!</b> 최근 거래가를 확인해주세요.`;
+}
 const LABEL = { list:"상품 목록", my:"MY", expPick:"입찰 마감기한", product:"상품 상세", buyConfirm:"구매 확인(즉시 구매/구매 입찰)", checkout:"배송/결제", p95:"95점 상품 상세",
   sellCheck:"판매 전 확인", sellConfirm:"판매 확인(즉시 판매/판매 입찰)", sellOrder:"주문/정산",
   buySheet:"구매하기 시트", sellSheet:"판매하기 시트", history:"거래 및 입찰 내역", optPicker:"옵션 선택", info:"안내", shipInfo:"배송정보", done:"완료 안내", memo:"배송 요청사항" };
@@ -1957,11 +1983,11 @@ function dutyEst(p){ if (p / FX <= DUTY_FREE_USD) return {under: true, duty: 0, 
 const CANCEL = {
   fast: "결제 후 30분 이내에만 무료 취소 · 이후 취소 불가",
   normal: "결제 후 30분 이내 무료 취소 · 판매자 발송 전 수수료 5,000원 · 발송 후 취소 불가",
-  overseas: "30분 이내 무료 취소 · 발송 전 수수료 5,000원 · 발송 후는 따로 문의 · 반품비가 국내보다 높을 수 있음"
+  overseas: "30분 이내 무료 취소 · 발송 전 수수료 5,000원 · 발송 후 취소 불가 · 반품비가 국내보다 높을 수 있음"
 };
 function sumNote(c){
   let t = "";
-  if (c.mode !== "bid" && !c.item95) t += `<div class="same nw" data-req="08 · F-06">${c.dm === "storage" ? `창고보관이라 수수료 · 배송비가 빠졌어요` : "구매하기에서 본 총액과 같아요"}</div>`;
+  if (c.mode !== "bid" && !c.item95 && c.dm === "storage") t += `<div class="same nw" data-req="08 · F-06">창고보관이라 수수료 · 배송비가 빠졌어요</div>`;
   if (c.route === "overseas"){ const e = dutyEst(c.price), pay = c.price + buyFee(c.price) + (c.dm === "storage" ? 0 : F.ship[c.route]); }
   return t;
 }
@@ -2239,10 +2265,10 @@ SCREENS.buyConfirm = () => {
       <ul class="plist plist2"><li><div class="t">즉시 구매가</div><div class="v">${z.normal?won(z.normal)+"원":"-"}</div></li><li><div class="t">즉시 판매가</div><div class="v">${z.bid?won(z.bid)+"원":"-"}</div></li></ul>
       <div class="stg"><button class="${!inst?"on":""}" data-a="bcMode" data-m="bid">구매 입찰</button><button class="${inst?"on":""}" data-a="bcMode" data-m="instant" ${noInst?"disabled":""}>즉시 구매</button></div>
       <div class="pnow pnow2 ${b.warn?"warn":""}">
-        <div class="t">${inst?"즉시 구매가":"구매 희망가"}</div>
+        <div class="t">${inst?"즉시 구매가":"구매 희망가"}<span class="pcau" id="bcCau">${cauHtml("bc")}</span></div>
         <div class="v">${inst?`<span class="amt">${won(z.normal)}</span>`:`<input id="bidIn" type="tel" inputmode="numeric" placeholder="희망가 입력" value="${b.price?won(b.price):""}" data-in="bcPrice" autocomplete="off">`}<span class="unit">원</span></div>
       </div>
-      <div class="pwarn" id="bcWarn">${b.warn?"2만원 부터 천원단위로 입력하세요.":""}</div><div class="psig nw" data-req="22 · F-03 (신호 태그)" id="bcSig">${psigHtml("bc")}</div>
+      <div class="pwarn" id="bcWarn"></div><div class="psig nw" data-req="22 · F-03 (신호 태그)" id="bcSig">${psigHtml("bc")}</div>
       <div class="bind nw" data-req="08 · F-06" id="bcBind">${bcBindHtml()}</div>
     </div>
     ${inst?"":`<div class="dl dl2"><h3>입찰 마감기한</h3><button class="dlrow" data-a="openExpB"><span>${b.exp}일 (${deadline} 마감)</span><span class="dd">${I.down}</span></button></div>`}
@@ -2312,7 +2338,7 @@ SCREENS.checkout = () => {
       <div class="line"><span class="k">검수비</span><span class="v">무료</span></div>
       <div class="line"><span class="k">수수료 (3%, VAT 포함)</span><span class="v">${fee ? won(fee)+"원" : "-"}</span></div>
       <div class="line"><span class="k">배송비</span><span class="v">${ship===0?"무료":won(ship)+"원"}</span></div>
-      <div class="line"><span class="k">쿠폰 사용</span><span class="v">-</span></div>${c.route==="overseas"?`<div class="line nw" data-req="08 · F-07"><span class="k">예상 관부가세</span><span class="v">${won(tax)}원</span></div>`:""}
+      <div class="line"><span class="k">쿠폰 사용</span><span class="v">-</span></div>${c.route==="overseas"?`<div class="line nw" data-req="08 · F-07"><span class="k">관부가세</span><span class="v">${won(tax)}원</span></div>`:""}
       <div class="line"><span class="k">포인트 사용</span><span class="v">-</span></div>
       <div class="sum"><span class="t">결제예정금액</span><span class="v red">${won(total)}원</span></div>${sumNote(c)}</div></div>
     <div class="blk" style="padding-bottom:24px"><div class="bh"><h3>포인트 혜택</h3></div><div class="card fin ptb">
@@ -2386,10 +2412,10 @@ SCREENS.sellConfirm = () => {
       <ul class="plist plist2"><li><div class="t">즉시 구매가</div><div class="v">${z.normal?won(z.normal)+"원":"-"}</div></li><li><div class="t">즉시 판매가</div><div class="v">${z.bid?won(z.bid)+"원":"-"}</div></li></ul>
       <div class="stg"><button class="${!inst?"on":""}" data-a="scMode" data-m="bid">판매 입찰</button><button class="${inst?"on":""}" data-a="scMode" data-m="instant" ${noInst?"disabled":""}>즉시 판매</button></div>
       <div class="pnow pnow2 ${c.warn?"warn":""}">
-        <div class="t">${inst?"즉시 판매가":"판매 희망가"}</div>
+        <div class="t">${inst?"즉시 판매가":"판매 희망가"}<span class="pcau" id="scCau">${cauHtml("sc")}</span></div>
         <div class="v">${inst?`<span class="amt">${won(z.bid)}</span>`:`<input id="askIn" type="tel" inputmode="numeric" placeholder="희망가 입력" value="${c.price?won(c.price):""}" data-in="scPrice" autocomplete="off">`}<span class="unit">원</span></div>
       </div>
-      <div class="pwarn" id="scWarn">${c.warn?"2만원 부터 천원단위로 입력하세요.":""}</div><div class="psig nw" data-req="16 · 제안 (신호 태그)" id="scSig">${psigHtml("sc")}</div>
+      <div class="pwarn" id="scWarn"></div><div class="psig nw" data-req="16 · 제안 (신호 태그)" id="scSig">${psigHtml("sc")}</div>
       <div class="bind">
         <div class="line"><span class="k">검수비</span><span class="v" id="scIns">${n.price?"무료":"-"}</span></div>
         <div class="line"><span class="k"><span id="scFeeK">수수료</span></span><span class="v" id="scFee">${n.fee!=null?"-"+won(n.fee)+"원":"-"}</span></div>
@@ -2483,7 +2509,7 @@ SHEETS.buySheet = () => {
     const SUBT = {fast: `내일 ${md(t1)} 도착 예정`, normal: "5-7영업일", overseas: "6-10영업일"};
     const NM = {fast: `빠른배송 ${bolt}`, normal: "일반배송", overseas: "해외배송"};
     // 18차 (사용자 12/1): 배송 옵션마다 붙던 '배송비 N원' 줄 없앰. 해외배송 관부가세 예상(개선 요소)만 남김
-    const feeTx = k => k === "overseas" ? `<span class="${tax ? "tx" : "tx0"} nw" data-req="08 · F-07">${tax ? "관부가세 예상 " + won(tax) + "원" : "관부가세 없음 (예상)"}</span>` : "";
+    const feeTx = k => k === "overseas" ? `<span class="${tax ? "tx" : "tx0"} nw" data-req="08 · F-07">${tax ? "관부가세 " + won(tax) + "원" : "관부가세 없음"}</span>` : "";
     const feeSm = k => feeTx(k) ? `<small class="nw" data-req="08 · F-06">${feeTx(k)}</small>` : "";
     const card = (k, on, price, tl, b95, a, v) => `<button class="oc ${on ? "on" : ""}" data-a="${a}" ${v ? `data-v="${v}"` : `data-r="${k}"`}><span class="l"><b>${ARR[k]}</b>${feeSm(k)}</span><span class="r">${b95 ? `<i class="badge95">95점</i>` : v === "new" ? `<i class="badge95 b100 nw" data-req="04 · F-04">100점</i>` : ""}<em>${dTag(price, b95)}${price == null ? "구매입찰" : won(price) + "원" + tl}</em></span></button>`;
     const route = (k, price, tl) => {
@@ -2503,7 +2529,7 @@ SHEETS.buySheet = () => {
     const ov = r === "overseas";  // 30차: 해외배송은 평균 비교 숨김(관부가세 빠진 상품가라 평균보다 싸 보임 · REQ-08)
     const head2 = head.replace("<!--AVD-->", r === "fast" && sub === "95" ? d95Diff(z) : "").replace("<!--ACHG-->", (r === "fast" && sub === "95") || ov ? "" : selChg(sp)).replace('<span class="bsP nw" data-req="22 · F-03">', ov ? '<span class="bsP nw" data-req="22 · F-03" style="visibility:hidden" aria-hidden="true">' : '<span class="bsP nw" data-req="22 · F-03">');
     const stot = sp ? totOf(sp, r) + (r === "overseas" ? tax : 0) : null;
-    const sum = stot == null ? "" : `<button class="sumr nw ${S.buy.brk ? "op" : ""}" data-req="08 · F-06·07" data-a="brkTog" data-r="${r}"><span class="k">${r === "overseas" && tax ? "관부가세 포함 예상 총액" : "배송비 포함 총액"}</span><span class="v">${won(stot)}원${r === "fast" && sub === "95" ? "~" : ""}${chev}</span></button>${S.buy.brk ? bkHtml(sp, r) : ""}`;
+    const sum = stot == null ? "" : `<button class="sumr nw ${S.buy.brk ? "op" : ""}" data-req="08 · F-06·07" data-a="brkTog" data-r="${r}"><span class="k">${r === "overseas" && tax ? "관부가세 포함 총액" : "배송비 포함 총액"}</span><span class="v">${won(stot)}원${r === "fast" && sub === "95" ? "~" : ""}${chev}</span></button>${S.buy.brk ? bkHtml(sp, r) : ""}`;
     const is95 = r === "fast" && sub === "95", main = r === "normal" ? (z.normal ? "즉시 구매 / 구매 입찰" : "구매 입찰") : "즉시 구매하기";
     const btns = is95 ? `<button class="btn dark" data-a="open95" data-s="${z.s}">구매 가능 상품 보기</button>`
       : `${r === "overseas" ? "" : `<button class="btn dark" data-a="toast" data-m="장바구니에 담겼습니다.">장바구니 담기</button>`}<button class="btn red" data-a="buyGo">${main}</button>`;
@@ -2575,7 +2601,7 @@ const INFO = {
   auth: ["정품 보증", `<ul><li>거래되는 모든 상품은 검수센터의 검수를 거쳐 배송됩니다.</li></ul>`],
   delivery: ["배송 안내", `<table><tr><td>빠른배송</td><td>5,000원</td></tr><tr><td class="sub">내일 ${md(tomorrow())} 도착 예정</td><td></td></tr><tr><td>일반배송</td><td>3,000원</td></tr><tr><td class="sub">5-7영업일 내 도착 예정</td><td></td></tr><tr><td>해외배송</td><td>3,000원 + 관부가세 별도</td></tr><tr><td class="sub">6-10영업일 내 도착 예정</td><td></td></tr><tr><td>창고보관</td><td>첫 30일 무료</td></tr><tr><td class="sub">집으로 배송되지 않음 · 보관 창고에 둠</td><td></td></tr></table><p class="note">· 관부가세는 결제 금액에 포함되지 않아요. 면세한도($150)를 넘으면 따로 내야 해요.</p>`],
   cancel: ["취소 및 반품 안내", `<table><tr><td>결제 후 30분 이내</td><td>무료 취소</td></tr><tr><td>판매자 발송 전</td><td>취소 수수료 5,000원</td></tr><tr><td>판매자 발송 후</td><td>취소 불가</td></tr></table>
-    <ul style="margin-top:12px"><li>빠른배송 상품은 결제 후 30분 이내에만 취소할 수 있습니다.</li><li>결제 후 30분이 지나면 자동으로 구매 결정됩니다.</li><li>주문 취소는 계정당 하루 최대 5회까지 가능합니다.</li><li>해외배송 상품은 발송 후 취소 여부를 따로 문의해야 하며, 반품 비용이 국내 배송보다 높을 수 있습니다.</li></ul>`],
+    <ul style="margin-top:12px"><li>빠른배송 상품은 결제 후 30분 이내에만 취소할 수 있습니다.</li><li>결제 후 30분이 지나면 자동으로 구매 결정됩니다.</li><li>주문 취소는 계정당 하루 최대 5회까지 가능합니다.</li><li>해외배송 상품도 판매자 발송 후에는 취소할 수 없으며, 반품 비용이 국내 배송보다 높을 수 있습니다.</li></ul>`],
   about95: ["95점 상품", `<p>검수 기준에 따라 정품이지만 일부 하자(박스 손상, 미세 오염 등)가 확인된 상품입니다.</p><p style="margin-top:8px">상품마다 검수 상세에서 하자 내용과 검수 이미지를 확인할 수 있습니다.</p><p style="margin-top:8px"><b>가격은 판매자가 정한 희망가</b>예요. 그래서 같은 사이즈 일반 상품보다 쌀 수도, 비쌀 수도 있고, 가격이 상태를 말해 주지는 않아요.</p>`],
   inspect: ["검수 기준", `<p>카테고리별 검수 기준에 따라 정품 여부, 사이즈, 구성품, 박스와 상품 상태를 확인합니다.</p><p style="margin-top:8px" class="sub">자세한 기준은 고객센터의 검수 기준에서 확인할 수 있습니다.</p>`],
   penalty: ["페널티 정책", `<table><tr><td>판매 거부 (거래 대기 ~ 1시간 이내)</td><td class="pp">5.0%</td></tr><tr><td>판매 거부 (1시간 이후)</td><td class="pp">10.0%</td></tr><tr><td>발송 지연 (체결 후 48시간 이내 발송 정보 미입력)</td><td class="pp">10.0%</td></tr><tr><td>미입고 (발송 정보 입력 후 5일 이내 미도착)</td><td class="pp">10.0%</td></tr><tr><td>가송장 등 허위 정보 입력</td><td class="pp">10.0%</td></tr><tr><td>거래 체결 전 상품 발송</td><td class="pp">10.0%</td></tr><tr><td>상품·사이즈 불일치, 기본 구성품 누락</td><td class="pp">10.0%</td></tr><tr><td>가품 · 사용감</td><td class="pp">15.0%</td></tr></table>
@@ -2588,7 +2614,7 @@ const CXA = [["결제 후<br>30 분 이내", "무료", "구매결정 30분 동�
 const cxaHtml = () => `<table class="cxa">${CXA.map(([a, b, c]) => `<tr><td class="k">${a}</td><td class="v"><b>${b}</b>${c ? `<span>${c}</span>` : ""}</td></tr>`).join("")}</table>`;
 const cxSheet = sh => { const m = (sh.k || "").match(/^cancel_(st_)?(\w+)$/), k = m && m[2], st = !!(m && m[1]);
   const mine = k ? `<h5 class="nw" data-req="12 · F-09">이 거래 기준 조건</h5>${cxlHtml(k, st)}`
-    : `<h5 class="nw" data-req="12 · F-09">해외배송 상품</h5><ul class="cxl"><li>해외배송 상품은 발송 후 취소 여부를 따로 문의해야 하며, 반품 비용이 국내 배송보다 높을 수 있습니다.</li></ul>`;
+    : `<h5 class="nw" data-req="12 · F-09">해외배송 상품</h5><ul class="cxl"><li>해외배송 상품도 판매자 발송 후에는 취소할 수 없으며, 반품 비용이 국내 배송보다 높을 수 있습니다.</li></ul>`;
   return `<div class="sheet cxs"><div class="sh-t">취소 및 반품 안내<button class="ic sh-x" data-a="closeSheet">${I.x}</button></div><div class="sh-body" data-sc="sh-info"><div class="info">
     <h5>취소 안내</h5>${cxaHtml()}${mine}
     <h5>취소 유의사항</h5><ul class="cxl">${CXL_NOTE.map(t => `<li>${t}</li>`).join("")}</ul>
@@ -2611,7 +2637,7 @@ function dlvSheet(){
   return `<div class="sheet dlvs"><div class="handle"></div><div class="sh-body" data-sc="sh-delivery">
     ${sec(`빠른배송 ${bolt}`, `data-a="shipInfo" data-k="fast"`, [row("배송비", "5,000원"), row("배송 정보", "검수 합격 상품으로 구매 즉시 출고됩니다."), row("배송일", `<b>내일 ${md(tomorrow())} 도착 예정</b>`)])}
     ${sec("일반배송", "", [row("배송비", "3,000원"), row("배송 정보", "판매자 발송 후 검수 과정을 거쳐 출고됩니다."), row("배송일", "<b>5-7영업일 내 도착 예정</b>")])}
-    ${sec(`해외배송 ${plane}`, `data-a="toast" data-m="해외배송 안내는 테스트 범위 밖이에요"`, [row("배송비", `3,000원${e ? ` <span class="nw" data-req="08 · F-07"><i class="dt">·</i> <span class="tx">${e.tax ? `관부가세 예상 ${won(e.tax)}원` : "관부가세 없음 (예상)"}</span></span>` : ""}`), row("배송 정보", "해외 통관과 검수 과정을 거쳐 출고됩니다."), row("배송일", "<b>6-10영업일 내 도착 예정</b>")])}
+    ${sec(`해외배송 ${plane}`, `data-a="toast" data-m="해외배송 안내는 테스트 범위 밖이에요"`, [row("배송비", `3,000원${e ? ` <span class="nw" data-req="08 · F-07"><i class="dt">·</i> <span class="tx">${e.tax ? `관부가세 ${won(e.tax)}원` : "관부가세 없음"}</span></span>` : ""}`), row("배송 정보", "해외 통관과 검수 과정을 거쳐 출고됩니다."), row("배송일", "<b>6-10영업일 내 도착 예정</b>")])}
     ${sec("창고보관", `data-a="shipInfo" data-k="storage"`, [row("이용료", "첫 30일 무료"), row("이용 정보", `배송 없이 창고에 보관하여 빠르게 판매할 수 있습니다. <span class="pill-w nw" data-req="12 · F-08">집으로 배송되지 않아요</span>`)])}
   </div></div>`;
 }
@@ -2651,7 +2677,7 @@ INFO.storageFee = ["창고보관 비용", `<p>창고보관을 고르면 상품�
 const CXL = {
   fast: [["결제 후 30분까지", "무료 취소"], ["30분이 지나면", "취소 불가 (자동 구매 결정)"]],
   normal: [["결제 후 30분까지", "무료 취소"], ["30분 뒤 ~ 판매자 발송 전", "취소 수수료 5,000원"], ["판매자 발송 후", "취소 불가"]],
-  overseas: [["결제 후 30분까지", "무료 취소"], ["30분 뒤 ~ 판매자 발송 전", "취소 수수료 5,000원"], ["판매자 발송 후", "고객센터 문의 · 반품비가 국내보다 높을 수 있음"]]
+  overseas: [["결제 후 30분까지", "무료 취소"], ["30분 뒤 ~ 판매자 발송 전", "취소 수수료 5,000원"], ["판매자 발송 후", "취소 불가"]]
 };
 const RN = {fast: "빠른배송", normal: "일반배송", overseas: "해외배송"};
 function cxlHtml(k, st){
@@ -2699,7 +2725,7 @@ function d95Diff(z){
 function bkHtml(p, k){
   if (!p) return "";
   const fee = buyFee(p), ship = F.ship[k], tx = k === "overseas" ? dutyEst(p).tax : 0;
-  return `<div class="bk nw" data-req="08 · F-06·07"><div class="l"><span>구매가</span><span>${won(p)}원</span></div><div class="l"><span>수수료 (3%, VAT 포함)</span><span>${won(fee)}원</span></div><div class="l"><span>배송비</span><span>${won(ship)}원</span></div>${tx ? `<div class="l"><span>예상 관부가세</span><span>예상 ${won(tx)}원</span></div>` : ""}<div class="l t"><span>합계</span><span>${won(p + fee + ship + tx)}원</span></div></div>`;
+  return `<div class="bk nw" data-req="08 · F-06·07"><div class="l"><span>구매가</span><span>${won(p)}원</span></div><div class="l"><span>수수료 (3%, VAT 포함)</span><span>${won(fee)}원</span></div><div class="l"><span>배송비</span><span>${won(ship)}원</span></div>${tx ? `<div class="l"><span>관부가세</span><span>${won(tx)}원</span></div>` : ""}<div class="l t"><span>합계</span><span>${won(p + fee + ship + tx)}원</span></div></div>`;
 }
 A.brkTog = d => { S.buy.brk = !S.buy.brk; log(`총액 내역 ${S.buy.brk ? "펼침" : "접음"}`); render(); };
 A.openProduct = () => { S.prodOpt = MYOPT(); S.hist.opt = MYOPT(); push("product"); };
@@ -2846,10 +2872,11 @@ A.soGo = () => { log(`★ ${S.so.mode==="instant"?"즉시 판매하기":"판매 
 /* price inputs: 입력 중에는 콤마·최소 금액 경고, 포커스 해제 시 천원 단위 보정과 즉시 거래 전환 (입력 동작)
    화면 전체를 다시 그리면 바로 누른 버튼 탭이 사라지므로, 탭 전환이 없을 때는 필요한 부분만 고친다. */
 function parseNum(v){ return Number(String(v).replace(/\D/g,"").slice(0,10)) || 0; }
-const WARN = "2만원 부터 천원단위로 입력하세요.";
+const WARN = "2만원부터 천원 단위로 입력하세요";
 function syncPrice(kind){
   const st = kind==="bc" ? S.bc : S.sc;
-  const w = $(kind==="bc"?"#bcWarn":"#scWarn"); if (w) w.textContent = st.warn ? WARN : "";
+  const w = $(kind==="bc"?"#bcWarn":"#scWarn"); if (w) w.textContent = "";
+  const cu = $(kind==="bc"?"#bcCau":"#scCau"); if (cu) cu.innerHTML = cauHtml(kind);
   const sg = $(kind==="bc"?"#bcSig":"#scSig"); if (sg) sg.innerHTML = psigHtml(kind);  // v4: 희망가를 치면 태그도 바로
   const p = document.querySelector(".pnow"); if (p) p.classList.toggle("warn", !!st.warn);
   const g = $(kind==="bc"?"#bcGo":"#scGo"); if (g) g.disabled = st.mode==="bid" && !st.valid;
@@ -2869,18 +2896,21 @@ document.addEventListener("input", e => {
   const kind = el.dataset.in==="bcPrice" ? "bc" : "sc", st = kind==="bc" ? S.bc : S.sc;
   st.price = n || null; st.valid = n >= DATA.minBid; st.warn = n > 0 && n < DATA.minBid;
   syncPrice(kind);
+  clearTimeout(warnToast.idle); if (st.warn || (n && n % 1000)) warnToast.idle = setTimeout(() => { if (document.activeElement !== el) return; if (n >= DATA.minBid) el.blur(); else warnToast(WARN); }, 1000);
 });
 document.addEventListener("focusout", e => {
-  const el = e.target; if (!el.dataset.in) return;
+  const el = e.target; if (!el.dataset.in) return; clearTimeout(warnToast.idle);
   const kind = el.dataset.in==="bcPrice" ? "bc" : "sc", st = kind==="bc" ? S.bc : S.sc, z = sizeOf(st.size);
   let n = parseNum(el.value);
   const who = kind==="bc" ? "구매 희망가" : "판매 희망가";
   if (!n){ st.price=null; st.valid=false; st.warn=false; syncPrice(kind); return; }
-  if (n < DATA.minBid){ st.price=n; st.valid=false; st.warn=true; log(`${who} 입력: ${won(n)} (최소 미만)`); syncPrice(kind); return; }
-  n = Math.floor(n/1000)*1000;
+  if (n < DATA.minBid){ st.price=n; st.valid=false; st.warn=true; log(`${who} 입력: ${won(n)} (최소 미만)`); syncPrice(kind); warnToast(WARN); return; }
+  const n0 = n; n = Math.floor(n/1000)*1000;
+  if (n !== n0){ log(`${who} ${won(n0)} → ${won(n)} (천원 단위로 내림)`); }
   const toInstant = kind==="bc" ? (z.normal!=null && n >= z.normal) : (z.bid!=null && n <= z.bid);
   if (toInstant){ st.mode="instant"; st.keep = {price: n, valid: true, warn: false}; st.price=null; st.valid=false; st.warn=false;
     log(`${who} ${won(n)} 입력 → ${kind==="bc"?"즉시 구매":"즉시 판매"}로 자동 전환`); render(); return; }
+  if (n !== n0) warnToast(WARN);  // 즉시 거래로 넘어가면 알림 없음(12/8 사용자: 288,888)
   st.price=n; st.valid=true; st.warn=false; el.value = won(n); log(`${who} 입력: ${won(n)}원`); syncPrice(kind);
 });
 document.addEventListener("keydown", e => { if (e.key==="Enter" && e.target.dataset && e.target.dataset.in) e.target.blur(); });
